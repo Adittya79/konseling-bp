@@ -1,0 +1,324 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BookMandiri;
+use App\Models\CatatanKonseling;
+use App\Models\DaftarSiswaWalas;
+use App\Models\GuruBp;
+use App\Models\JadwalKonseling;
+use App\Models\RujukanWalas;
+use App\Models\siswa;
+use App\Models\Walas;
+use App\Services\SchoolGradeService;
+use App\Services\StudentRosterImportService;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class walasController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $walas = Walas::findOrFail(auth()->user()->getKey());
+        $kelas = $walas->kelas_yang_diwalikelasi;
+        $daftarSiswa = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $kelas);
+        $rosterIds = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $kelas)
+            ->select('id');
+        $siswaIds = siswa::where('Asal Kelas', $kelas)->select('id');
+        $daftarRujukan = RujukanWalas::with(['jadwal.guruBp', 'daftarSiswaWalas'])
+            ->where('id_walas', $walas->id)
+            ->latest()
+            ->get();
+        $guruBpByTingkat = GuruBp::whereIn('tingkat', ['10', '11', '12'])
+            ->orderBy('nama_lengkap')
+            ->get()
+            ->groupBy('tingkat');
+        $daftarRujukan->each(function (RujukanWalas $rujukan) use ($guruBpByTingkat): void {
+            $student = $rujukan->daftarSiswaWalas;
+            $tingkat = SchoolGradeService::fromClass($student?->kelas);
+            $guruBpList = $tingkat === null ? collect() : $guruBpByTingkat->get($tingkat, collect());
+            $message = 'Halo, saya wali kelas '.$rujukan->nama_walas_pengirim.' dari kelas '
+                .$rujukan->kelas_walas_pengirim.'. Saya mengajukan rujukan konseling untuk '
+                .($student?->nama_siswa ?? 'siswa').' (pengajuan #'.$rujukan->id.'). Jadwal usulan: '
+                .($rujukan->jadwal?->jadwal_diajukan
+                    ? Carbon::parse($rujukan->jadwal->jadwal_diajukan)->format('d-m-Y H:i')
+                    : 'menunggu pengajuan jadwal');
+            $chatTeachers = $rujukan->jadwal?->guruBp
+                ? collect([$rujukan->jadwal->guruBp])
+                : $guruBpList;
+            $rujukan->setAttribute('guru_bp_whatsapp', $chatTeachers
+                ->map(fn (GuruBp $guruBp): array => [
+                    'nama' => $guruBp->nama_lengkap,
+                    'url' => $guruBp->whatsappUrl($message),
+                ])
+                ->filter(fn (array $guruBp): bool => $guruBp['url'] !== null)
+                ->values());
+        });
+
+        $statistik = [
+            'siswa_perwalian' => (clone $daftarSiswa)->count(),
+            'sedang_dirujuk' => $daftarRujukan->count(),
+            'booking_diterima' => BookMandiri::whereIn('id_siswa', $siswaIds)
+                ->where('status', 'approved')
+                ->count(),
+            'catatan_konseling' => CatatanKonseling::where(function ($query) use ($siswaIds, $rosterIds): void {
+                $query->whereIn('id_siswa', $siswaIds)
+                    ->orWhereIn('id_daftar_siswa_walas', $rosterIds);
+            })->count(),
+        ];
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $daftarRujukan = $daftarRujukan->filter(function (RujukanWalas $referral) use ($search): bool {
+                $statusLabel = $referral->jadwal?->selesai_pada !== null
+                    ? 'Sesi selesai'
+                    : ($referral->status === 'approved' ? 'Jadwal disetujui' : $referral->status);
+                $values = [
+                    $referral->daftarSiswaWalas?->nama_siswa,
+                    $referral->daftarSiswaWalas?->kelas,
+                    $referral->alasan,
+                    $referral->status,
+                    $statusLabel,
+                    $referral->nama_walas_pengirim,
+                    $referral->kelas_walas_pengirim,
+                    $referral->jadwal?->jadwal_diajukan,
+                    $referral->jadwal?->jadwal_konseling,
+                ];
+
+                foreach ($values as $value) {
+                    if ($value !== null && stripos((string) $value, $search) !== false) {
+                        return true;
+                    }
+                }
+
+                return false;
+            })->values();
+        }
+
+        return view('content.walas.dashboard_walas', compact(
+            'walas',
+            'kelas',
+            'statistik',
+            'daftarRujukan',
+            'search'
+        ));
+    }
+
+    public function siswa(Request $request)
+    {
+        $walas = Walas::findOrFail(auth()->user()->getKey());
+        $kelas = $walas->kelas_yang_diwalikelasi;
+        $search = trim((string) $request->input('search', ''));
+        $query = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $kelas);
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_siswa', 'like', "%{$search}%")
+                    ->orWhere('no_hp', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('kelas', 'like', "%{$search}%");
+            });
+        }
+        $daftarSiswa = $query->orderBy('nama_siswa')
+            ->paginate(15)->withQueryString();
+
+        return view('content.walas.daftar_siswa', compact('walas', 'kelas', 'daftarSiswa', 'search'));
+    }
+
+    public function storeSiswa(Request $request)
+    {
+        $validatedData = $request->validate([
+            'nama_siswa' => ['required', 'string', 'max:255'],
+            'no_hp' => ['required', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+        ]);
+
+        $walas = Walas::findOrFail($request->user()->getKey());
+        DaftarSiswaWalas::create([
+            'id_walas' => $walas->id,
+            'nama_siswa' => $validatedData['nama_siswa'],
+            'kelas' => $walas->kelas_yang_diwalikelasi,
+            'no_hp' => $validatedData['no_hp'],
+            'email' => $validatedData['email'] ?? null,
+        ]);
+
+        return back()->with('success', 'Data siswa berhasil ditambahkan ke daftar kelas.');
+    }
+
+    public function importSiswa(Request $request, StudentRosterImportService $importer)
+    {
+        $validated = $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'max:10240',
+                function (string $attribute, mixed $file, \Closure $fail): void {
+                    if (! $file instanceof UploadedFile) {
+                        return;
+                    }
+
+                    if (! in_array(strtolower($file->getClientOriginalExtension()), ['xlsx', 'xls', 'csv', 'pdf'], true)) {
+                        $fail('File harus berformat XLSX, XLS, CSV, atau PDF.');
+                    }
+                },
+            ],
+        ]);
+
+        $walas = Walas::findOrFail($request->user()->getKey());
+        $rows = $importer->read($validated['file']);
+
+        if ($rows === []) {
+            throw ValidationException::withMessages([
+                'file' => 'File tidak berisi data siswa yang dapat diimpor.',
+            ]);
+        }
+
+        $validRows = [];
+        $errors = [];
+
+        foreach ($rows as $row) {
+            $rowNumber = $row['row_number'];
+            unset($row['row_number']);
+
+            $row['email'] = $row['email'] ?: null;
+            $validator = Validator::make($row, [
+                'nama_siswa' => ['required', 'string', 'max:255'],
+                'kelas' => ['required', 'string', 'max:100'],
+                'no_hp' => ['required', 'string', 'max:50'],
+                'email' => ['nullable', 'email', 'max:255'],
+            ]);
+
+            if ($validator->fails()) {
+                $errors[] = 'Baris '.$rowNumber.': '.implode(' ', $validator->errors()->all());
+
+                continue;
+            }
+
+            $student = $validator->validated();
+            $student['email'] = $student['email'] ? strtolower($student['email']) : null;
+            if (strcasecmp(trim($student['kelas']), trim($walas->kelas_yang_diwalikelasi ?? '')) !== 0) {
+                $errors[] = 'Baris '.$rowNumber.': kelas harus sama dengan kelas perwalian Anda.';
+
+                continue;
+            }
+
+            $validRows[] = $student;
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['file' => $errors]);
+        }
+
+        $counts = DB::transaction(function () use ($validRows, $walas): array {
+            $created = 0;
+            $updated = 0;
+
+            foreach ($validRows as $student) {
+                $identity = $student['email']
+                    ? ['id_walas' => $walas->id, 'email' => $student['email']]
+                    : [
+                        'id_walas' => $walas->id,
+                        'nama_siswa' => $student['nama_siswa'],
+                        'no_hp' => $student['no_hp'],
+                    ];
+
+                $record = DaftarSiswaWalas::updateOrCreate($identity, [
+                    'nama_siswa' => $student['nama_siswa'],
+                    'kelas' => $walas->kelas_yang_diwalikelasi,
+                    'no_hp' => $student['no_hp'],
+                    'email' => $student['email'] ?: null,
+                ]);
+
+                $record->wasRecentlyCreated ? $created++ : $updated++;
+            }
+
+            return compact('created', 'updated');
+        });
+
+        return back()->with(
+            'success',
+            "Impor selesai: {$counts['created']} siswa ditambahkan, {$counts['updated']} data diperbarui."
+        );
+    }
+
+    public function createRujukan()
+    {
+        $walas = Walas::findOrFail(auth()->user()->getKey());
+        $daftarSiswa = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $walas->kelas_yang_diwalikelasi)
+            ->orderBy('nama_siswa')
+            ->get();
+        $tingkat = SchoolGradeService::fromClass($walas->kelas_yang_diwalikelasi);
+        $guruBpList = $tingkat === null
+            ? collect()
+            : GuruBp::where('tingkat', $tingkat)->orderBy('nama_lengkap')->get();
+        $guruBpReady = $guruBpList->contains(fn (GuruBp $guruBp): bool => $guruBp->whatsappUrl('tes') !== null);
+
+        return view('content.walas.rujukan', compact('walas', 'daftarSiswa', 'tingkat', 'guruBpList', 'guruBpReady'));
+    }
+
+    public function storeRujukan(Request $request)
+    {
+        $walas = Walas::findOrFail($request->user()->getKey());
+        $class = $walas->kelas_yang_diwalikelasi;
+        $rosterTable = (new DaftarSiswaWalas)->getTable();
+        $validatedData = $request->validate([
+            'id_daftar_siswa_walas' => [
+                'required',
+                Rule::exists($rosterTable, 'id')->where(
+                    fn ($query) => $query
+                        ->where('id_walas', $walas->id)
+                        ->where('kelas', $class)
+                ),
+            ],
+            'alasan' => 'required|string',
+            'jadwal_diajukan' => ['required', 'date', 'after:now'],
+        ]);
+
+        $student = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $class)
+            ->whereKey($validatedData['id_daftar_siswa_walas'])
+            ->firstOrFail();
+
+        $tingkat = SchoolGradeService::fromClass($student->kelas);
+        $guruBpExists = $tingkat !== null && GuruBp::where('tingkat', $tingkat)
+            ->get()
+            ->contains(fn (GuruBp $guruBp): bool => $guruBp->whatsappUrl('tes') !== null);
+
+        if (! $guruBpExists) {
+            throw ValidationException::withMessages([
+                'jadwal_diajukan' => 'Belum ada Guru BP untuk tingkat siswa ini dengan nomor WhatsApp aktif. Hubungi administrator.',
+            ]);
+        }
+
+        DB::transaction(function () use ($validatedData, $walas, $student, $class): void {
+            $rujukan = RujukanWalas::create([
+                'id_walas' => $walas->id,
+                'id_daftar_siswa_walas' => $student->id,
+                'no_wa' => $student->no_hp,
+                'nama_walas_pengirim' => $walas->nama_lengkap,
+                'kelas_walas_pengirim' => $class,
+                'alasan' => $validatedData['alasan'],
+                'status' => 'pending',
+            ]);
+
+            JadwalKonseling::create([
+                'id_rujukan_walas' => $rujukan->id,
+                'jadwal_diajukan' => Carbon::parse($validatedData['jadwal_diajukan']),
+            ]);
+        });
+
+        return redirect()->route('walas.dashboard_walas')->with(
+            'success',
+            'Rujukan dan jadwal pilihan siswa berhasil diajukan ke Guru BP tingkat '.$tingkat.'.'
+        );
+    }
+}
