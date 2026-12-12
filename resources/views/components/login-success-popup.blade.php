@@ -28,6 +28,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             #login-success-toast,
             #login-success-toast.is-closing {
                 animation-duration: 1ms !important;
@@ -36,8 +37,7 @@
     </style>
 
     <div id="login-success-toast"
-        class="fixed top-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl border border-green-200 bg-white px-4 py-3 shadow-lg"
-        style="left: calc(50%)"
+        class="fixed left-1/2 top-4 z-[100] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-2xl border border-green-200 bg-white px-4 py-3 shadow-lg"
         role="status" aria-live="polite">
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100">
             <svg class="h-5 w-5 text-green-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">

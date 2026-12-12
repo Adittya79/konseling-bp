@@ -74,6 +74,7 @@ class walasController extends Controller
                     ->orWhereIn('id_daftar_siswa_walas', $rosterIds);
             })->count(),
         ];
+        $rosterStudents = (clone $daftarSiswa)->orderBy('nama_siswa')->get();
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
@@ -108,6 +109,7 @@ class walasController extends Controller
             'kelas',
             'statistik',
             'daftarRujukan',
+            'rosterStudents',
             'search'
         ));
     }
@@ -118,12 +120,14 @@ class walasController extends Controller
         $kelas = $walas->kelas_yang_diwalikelasi;
         $search = trim((string) $request->input('search', ''));
         $query = DaftarSiswaWalas::where('id_walas', $walas->id)
-            ->where('kelas', $kelas);
+            ->where('kelas', $kelas)
+            ->withCount('catatanKonseling');
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_siswa', 'like', "%{$search}%")
-                    ->orWhere('no_hp', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('no_hp_siswa', 'like', "%{$search}%")
+                    ->orWhere('no_hp_orang_tua', 'like', "%{$search}%")
+                    ->orWhere('nis', 'like', "%{$search}%")
                     ->orWhere('kelas', 'like', "%{$search}%");
             });
         }
@@ -133,12 +137,50 @@ class walasController extends Controller
         return view('content.walas.daftar_siswa', compact('walas', 'kelas', 'daftarSiswa', 'search'));
     }
 
+    public function updateSiswa(Request $request, int $id)
+    {
+        $validatedData = $request->validate([
+            'nama_siswa' => ['required', 'string', 'max:255'],
+            'no_hp_siswa' => ['required', 'string', 'max:50'],
+            'no_hp_orang_tua' => ['required', 'string', 'max:50'],
+            'nis' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $walas = Walas::findOrFail($request->user()->getKey());
+        $student = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $walas->kelas_yang_diwalikelasi)
+            ->findOrFail($id);
+        $student->update($validatedData);
+
+        return back()->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    public function destroySiswa(Request $request, int $id)
+    {
+        $walas = Walas::findOrFail($request->user()->getKey());
+        $student = DaftarSiswaWalas::where('id_walas', $walas->id)
+            ->where('kelas', $walas->kelas_yang_diwalikelasi)
+            ->findOrFail($id);
+
+        if ($student->catatanKonseling()->exists()
+            || RujukanWalas::where('id_daftar_siswa_walas', $student->id)->exists()) {
+            throw ValidationException::withMessages([
+                'student' => 'Data siswa tidak dapat dihapus karena sudah memiliki rujukan atau catatan konseling.',
+            ]);
+        }
+
+        $student->delete();
+
+        return back()->with('success', 'Data siswa berhasil dihapus.');
+    }
+
     public function storeSiswa(Request $request)
     {
         $validatedData = $request->validate([
             'nama_siswa' => ['required', 'string', 'max:255'],
-            'no_hp' => ['required', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'no_hp_siswa' => ['required', 'string', 'max:50'],
+            'no_hp_orang_tua' => ['required', 'string', 'max:50'],
+            'nis' => ['nullable', 'string', 'max:50'],
         ]);
 
         $walas = Walas::findOrFail($request->user()->getKey());
@@ -146,8 +188,9 @@ class walasController extends Controller
             'id_walas' => $walas->id,
             'nama_siswa' => $validatedData['nama_siswa'],
             'kelas' => $walas->kelas_yang_diwalikelasi,
-            'no_hp' => $validatedData['no_hp'],
-            'email' => $validatedData['email'] ?? null,
+            'no_hp_siswa' => $validatedData['no_hp_siswa'],
+            'no_hp_orang_tua' => $validatedData['no_hp_orang_tua'],
+            'nis' => $validatedData['nis'] ?? null,
         ]);
 
         return back()->with('success', 'Data siswa berhasil ditambahkan ke daftar kelas.');
@@ -165,8 +208,8 @@ class walasController extends Controller
                         return;
                     }
 
-                    if (! in_array(strtolower($file->getClientOriginalExtension()), ['xlsx', 'xls', 'csv', 'pdf'], true)) {
-                        $fail('File harus berformat XLSX, XLS, CSV, atau PDF.');
+                    if (! in_array(strtolower($file->getClientOriginalExtension()), ['xlsx', 'csv', 'pdf'], true)) {
+                        $fail('File harus berformat XLSX, CSV, atau PDF.');
                     }
                 },
             ],
@@ -188,12 +231,13 @@ class walasController extends Controller
             $rowNumber = $row['row_number'];
             unset($row['row_number']);
 
-            $row['email'] = $row['email'] ?: null;
+            $row['nis'] = $row['nis'] ?: null;
             $validator = Validator::make($row, [
                 'nama_siswa' => ['required', 'string', 'max:255'],
                 'kelas' => ['required', 'string', 'max:100'],
-                'no_hp' => ['required', 'string', 'max:50'],
-                'email' => ['nullable', 'email', 'max:255'],
+                'no_hp_siswa' => ['required', 'string', 'max:50'],
+                'no_hp_orang_tua' => ['required', 'string', 'max:50'],
+                'nis' => ['nullable', 'string', 'max:50'],
             ]);
 
             if ($validator->fails()) {
@@ -203,7 +247,6 @@ class walasController extends Controller
             }
 
             $student = $validator->validated();
-            $student['email'] = $student['email'] ? strtolower($student['email']) : null;
             if (strcasecmp(trim($student['kelas']), trim($walas->kelas_yang_diwalikelasi ?? '')) !== 0) {
                 $errors[] = 'Baris '.$rowNumber.': kelas harus sama dengan kelas perwalian Anda.';
 
@@ -222,19 +265,20 @@ class walasController extends Controller
             $updated = 0;
 
             foreach ($validRows as $student) {
-                $identity = $student['email']
-                    ? ['id_walas' => $walas->id, 'email' => $student['email']]
-                    : [
-                        'id_walas' => $walas->id,
-                        'nama_siswa' => $student['nama_siswa'],
-                        'no_hp' => $student['no_hp'],
-                    ];
+                $identity = ['id_walas' => $walas->id];
+                if ($student['nis'] !== null) {
+                    $identity['nis'] = $student['nis'];
+                } else {
+                    $identity['nama_siswa'] = $student['nama_siswa'];
+                    $identity['no_hp_orang_tua'] = $student['no_hp_orang_tua'];
+                }
 
                 $record = DaftarSiswaWalas::updateOrCreate($identity, [
                     'nama_siswa' => $student['nama_siswa'],
                     'kelas' => $walas->kelas_yang_diwalikelasi,
-                    'no_hp' => $student['no_hp'],
-                    'email' => $student['email'] ?: null,
+                    'no_hp_siswa' => $student['no_hp_siswa'],
+                    'no_hp_orang_tua' => $student['no_hp_orang_tua'],
+                    'nis' => $student['nis'],
                 ]);
 
                 $record->wasRecentlyCreated ? $created++ : $updated++;
@@ -303,7 +347,9 @@ class walasController extends Controller
             $rujukan = RujukanWalas::create([
                 'id_walas' => $walas->id,
                 'id_daftar_siswa_walas' => $student->id,
-                'no_wa' => $student->no_hp,
+                'no_wa' => $student->no_hp_siswa,
+                'no_hp_siswa' => $student->no_hp_siswa,
+                'no_hp_orang_tua' => $student->no_hp_orang_tua,
                 'nama_walas_pengirim' => $walas->nama_lengkap,
                 'kelas_walas_pengirim' => $class,
                 'alasan' => $validatedData['alasan'],
@@ -320,5 +366,82 @@ class walasController extends Controller
             'success',
             'Rujukan dan jadwal pilihan siswa berhasil diajukan ke Guru BP tingkat '.$tingkat.'.'
         );
+    }
+
+    public function updateRujukan(Request $request, int $id)
+    {
+        $walas = Walas::findOrFail($request->user()->getKey());
+        $class = $walas->kelas_yang_diwalikelasi;
+        $rosterTable = (new DaftarSiswaWalas)->getTable();
+        $validatedData = $request->validate([
+            'id_daftar_siswa_walas' => [
+                'required',
+                Rule::exists($rosterTable, 'id')->where(
+                    fn ($query) => $query
+                        ->where('id_walas', $walas->id)
+                        ->where('kelas', $class)
+                ),
+            ],
+            'alasan' => ['required', 'string', 'max:5000'],
+            'jadwal_diajukan' => ['required', 'date', 'after:now'],
+        ]);
+
+        DB::transaction(function () use ($validatedData, $walas, $class, $id): void {
+            $rujukan = $this->findEditableReferral($walas, $id);
+            $student = DaftarSiswaWalas::where('id_walas', $walas->id)
+                ->where('kelas', $class)
+                ->findOrFail($validatedData['id_daftar_siswa_walas']);
+            $rujukan->update([
+                'id_daftar_siswa_walas' => $student->id,
+                'no_wa' => $student->no_hp_siswa,
+                'no_hp_siswa' => $student->no_hp_siswa,
+                'no_hp_orang_tua' => $student->no_hp_orang_tua,
+                'nama_walas_pengirim' => $walas->nama_lengkap,
+                'kelas_walas_pengirim' => $class,
+                'alasan' => $validatedData['alasan'],
+            ]);
+            $rujukan->jadwal->update([
+                'jadwal_diajukan' => Carbon::parse($validatedData['jadwal_diajukan']),
+            ]);
+        });
+
+        return back()->with('success', 'Rujukan berhasil diperbarui.');
+    }
+
+    public function destroyRujukan(Request $request, int $id)
+    {
+        $walas = Walas::findOrFail($request->user()->getKey());
+
+        DB::transaction(function () use ($walas, $id): void {
+            $rujukan = $this->findEditableReferral($walas, $id);
+            $rujukan->delete();
+        });
+
+        return back()->with('success', 'Rujukan pending berhasil dihapus.');
+    }
+
+    private function findEditableReferral(Walas $walas, int $id): RujukanWalas
+    {
+        $rujukan = RujukanWalas::where('id_walas', $walas->id)
+            ->lockForUpdate()
+            ->findOrFail($id);
+        $jadwal = JadwalKonseling::where('id_rujukan_walas', $rujukan->id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($rujukan->status !== 'pending'
+            || $jadwal === null
+            || $jadwal->id_guru_bp !== null
+            || $jadwal->jadwal_konseling !== null
+            || $jadwal->selesai_pada !== null
+            || $jadwal->catatanKonseling()->exists()) {
+            throw ValidationException::withMessages([
+                'referral' => 'Hanya rujukan pending yang belum ditangani Guru BP yang dapat diubah atau dihapus.',
+            ]);
+        }
+
+        $rujukan->setRelation('jadwal', $jadwal);
+
+        return $rujukan;
     }
 }

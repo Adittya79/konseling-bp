@@ -520,7 +520,7 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'nama_siswa' => 'Roster Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
+            'no_hp_orang_tua' => '08123456789',
         ]);
 
         $this->actingAs(RoleAccount::fromRole('guru_bp', (object) $teacher->getAttributes()))
@@ -559,8 +559,8 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'nama_siswa' => 'Test Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
-            'email' => 'siswa@example.com',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
         ]);
         $teacher = GuruBp::create([
             'nama_lengkap' => 'Test Guru BP',
@@ -575,8 +575,10 @@ class RoleRoutesTest extends TestCase
             ->get(route('walas.buat_rujukan'))
             ->assertOk()
             ->assertSee('id="no_hp_siswa"', false)
+            ->assertSee('id="no_hp_orang_tua"', false)
             ->assertSee('readonly', false)
-            ->assertSee('data-no-hp="08123456789"', false);
+            ->assertSee('data-no-hp-siswa="08123456789"', false)
+            ->assertSee('data-no-hp-orang-tua="08234567890"', false);
 
         $requestedSchedule = now()->addDays(2)->startOfHour();
         $this->post(route('walas.store_rujukan'), [
@@ -590,6 +592,8 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'id_daftar_siswa_walas' => $student->id,
             'no_wa' => '08123456789',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
             'nama_walas_pengirim' => 'Test Wali',
             'kelas_walas_pengirim' => 'X-1',
             'alasan' => 'Perlu pendampingan',
@@ -609,6 +613,9 @@ class RoleRoutesTest extends TestCase
             ->assertSee('Test Student')
             ->assertSee('X-1')
             ->assertSee('08123456789')
+            ->assertSee('08234567890')
+            ->assertSee('Siswa:')
+            ->assertSee('Orang Tua:')
             ->assertSee('Perlu pendampingan');
 
         $schedule = now()->addDays(4)->startOfHour();
@@ -667,6 +674,8 @@ class RoleRoutesTest extends TestCase
             (new RujukanWalas)->getTable()
         );
         $this->assertContains('id_daftar_siswa_walas', $referralColumns);
+        $this->assertContains('no_hp_siswa', $referralColumns);
+        $this->assertContains('no_hp_orang_tua', $referralColumns);
         $this->assertContains('nama_walas_pengirim', $referralColumns);
         $this->assertContains('kelas_walas_pengirim', $referralColumns);
         $this->assertNotContains('id_siswa', $referralColumns);
@@ -692,8 +701,7 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $waliLain->id,
             'nama_siswa' => 'Siswa Wali Lain',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
-            'email' => null,
+            'no_hp_orang_tua' => '08123456789',
         ]);
         $account = RoleAccount::fromRole('wali_kelas', (object) $wali->getAttributes());
 
@@ -709,6 +717,125 @@ class RoleRoutesTest extends TestCase
         ]);
     }
 
+    public function test_wali_can_edit_and_delete_only_students_in_its_roster(): void
+    {
+        $wali = Walas::create([
+            'nama_lengkap' => 'Roster Owner',
+            'email' => 'roster-owner@example.com',
+            'password' => bcrypt('password'),
+            'Kelas Yang Di Walikelasi' => 'X-1',
+        ]);
+        $student = DaftarSiswaWalas::create([
+            'id_walas' => $wali->id,
+            'nama_siswa' => 'Roster Before Edit',
+            'kelas' => 'X-1',
+            'no_hp_siswa' => '08111111111',
+            'no_hp_orang_tua' => '08222222222',
+            'nis' => 'X1001',
+        ]);
+        $otherWali = Walas::create([
+            'nama_lengkap' => 'Other Owner',
+            'email' => 'other-owner@example.com',
+            'password' => bcrypt('password'),
+            'Kelas Yang Di Walikelasi' => 'X-2',
+        ]);
+        $otherStudent = DaftarSiswaWalas::create([
+            'id_walas' => $otherWali->id,
+            'nama_siswa' => 'Other Owner Student',
+            'kelas' => 'X-2',
+            'no_hp_siswa' => '08333333333',
+            'no_hp_orang_tua' => '08444444444',
+        ]);
+
+        $this->actingAs(RoleAccount::fromRole('wali_kelas', (object) $wali->getAttributes()))
+            ->patch(route('walas.update_siswa', $student->id), [
+                'nama_siswa' => 'Roster After Edit',
+                'no_hp_siswa' => '08123456789',
+                'no_hp_orang_tua' => '08234567890',
+                'nis' => 'X1002',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas($student->getTable(), [
+            'id' => $student->id,
+            'nama_siswa' => 'Roster After Edit',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => 'X1002',
+        ]);
+
+        $this->patch(route('walas.update_siswa', $otherStudent->id), [
+            'nama_siswa' => 'Unauthorized Edit',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => '',
+        ])->assertNotFound();
+
+        $this->delete(route('walas.destroy_siswa', $student->id))->assertRedirect();
+        $this->assertDatabaseMissing($student->getTable(), ['id' => $student->id]);
+    }
+
+    public function test_wali_can_view_edit_and_delete_a_pending_referral(): void
+    {
+        $wali = Walas::create([
+            'nama_lengkap' => 'Referral Owner',
+            'email' => 'referral-owner@example.com',
+            'password' => bcrypt('password'),
+            'Kelas Yang Di Walikelasi' => 'X-1',
+        ]);
+        $student = DaftarSiswaWalas::create([
+            'id_walas' => $wali->id,
+            'nama_siswa' => 'Referral Student',
+            'kelas' => 'X-1',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => 'X1001',
+        ]);
+        $referral = RujukanWalas::create([
+            'id_walas' => $wali->id,
+            'id_daftar_siswa_walas' => $student->id,
+            'no_wa' => '08123456789',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nama_walas_pengirim' => 'Referral Owner',
+            'kelas_walas_pengirim' => 'X-1',
+            'alasan' => 'Alasan sebelum edit',
+            'status' => 'pending',
+        ]);
+        $requestedSchedule = now()->addDays(3)->startOfHour();
+        JadwalKonseling::create([
+            'id_rujukan_walas' => $referral->id,
+            'jadwal_diajukan' => $requestedSchedule,
+        ]);
+
+        $this->actingAs(RoleAccount::fromRole('wali_kelas', (object) $wali->getAttributes()))
+            ->get(route('walas.dashboard_walas'))
+            ->assertOk()
+            ->assertSee('Lihat detail')
+            ->assertSee('08234567890')
+            ->assertSee('X1001');
+
+        $updatedSchedule = now()->addDays(5)->startOfHour();
+        $this->patch(route('walas.rujukan.update', $referral->id), [
+            'id_daftar_siswa_walas' => $student->id,
+            'alasan' => 'Alasan setelah edit',
+            'jadwal_diajukan' => $updatedSchedule->format('Y-m-d\TH:i'),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas($referral->getTable(), [
+            'id' => $referral->id,
+            'alasan' => 'Alasan setelah edit',
+        ]);
+        $this->assertDatabaseHas((new JadwalKonseling)->getTable(), [
+            'id_rujukan_walas' => $referral->id,
+            'jadwal_diajukan' => $updatedSchedule->format('Y-m-d H:i:s'),
+        ]);
+
+        $this->delete(route('walas.rujukan.destroy', $referral->id))->assertRedirect();
+        $this->assertDatabaseMissing($referral->getTable(), ['id' => $referral->id]);
+        $this->assertDatabaseMissing((new JadwalKonseling)->getTable(), ['id_rujukan_walas' => $referral->id]);
+    }
+
     public function test_wali_kelas_student_list_only_shows_students_in_its_class(): void
     {
         $wali = Walas::create([
@@ -721,15 +848,16 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'nama_siswa' => 'Test Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
-            'email' => 'student@example.com',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => 'X1001',
         ]);
         DaftarSiswaWalas::create([
             'id_walas' => $wali->id,
             'nama_siswa' => 'Other Class Student',
             'kelas' => 'X-2',
-            'no_hp' => '08123456780',
-            'email' => 'other@example.com',
+            'no_hp_siswa' => '08123456780',
+            'no_hp_orang_tua' => '08123456780',
         ]);
         $account = RoleAccount::fromRole('wali_kelas', (object) $wali->getAttributes());
 
@@ -737,7 +865,64 @@ class RoleRoutesTest extends TestCase
             ->get(route('walas.daftar_siswa'))
             ->assertOk()
             ->assertSee('Test Student')
+            ->assertSee('08123456789')
+            ->assertSee('08234567890')
+            ->assertSee('No. HP Siswa')
+            ->assertSee('X1001')
+            ->assertSee('Belum Konseling')
+            ->assertSee('No. HP Orang Tua')
+            ->assertSee('Status Konseling')
+            ->assertDontSee('NISN')
+            ->assertDontSee('Email', false)
             ->assertDontSee('Other Class Student');
+    }
+
+    public function test_wali_roster_shows_counseling_status_from_student_notes(): void
+    {
+        $wali = Walas::create([
+            'nama_lengkap' => 'Test Wali',
+            'email' => 'wali@example.com',
+            'password' => bcrypt('password'),
+            'Kelas Yang Di Walikelasi' => 'X-1',
+        ]);
+        $studentWithNotes = DaftarSiswaWalas::create([
+            'id_walas' => $wali->id,
+            'nama_siswa' => 'Counseled Student',
+            'kelas' => 'X-1',
+            'no_hp_orang_tua' => '08123456789',
+        ]);
+        DaftarSiswaWalas::create([
+            'id_walas' => $wali->id,
+            'nama_siswa' => 'Student Without Notes',
+            'kelas' => 'X-1',
+            'no_hp_orang_tua' => '08123456780',
+        ]);
+        $teacher = GuruBp::create([
+            'nama_lengkap' => 'Test Guru',
+            'email' => 'guru@example.com',
+            'password' => bcrypt('password'),
+            'tingkat' => '10',
+        ]);
+        CatatanKonseling::create([
+            'id_guru_bp' => $teacher->id,
+            'id_daftar_siswa_walas' => $studentWithNotes->id,
+            'catatan' => 'Catatan konseling',
+            'tingkat_masalah' => 'rendah',
+        ]);
+
+        $rosterColumns = Schema::getColumnListing('table_kontak_walas');
+        $this->assertContains('no_hp_siswa', $rosterColumns);
+        $this->assertContains('no_hp_orang_tua', $rosterColumns);
+        $this->assertContains('nis', $rosterColumns);
+        $this->assertNotContains('nisn', $rosterColumns);
+        $this->assertNotContains('email', $rosterColumns);
+
+        $this->actingAs(RoleAccount::fromRole('wali_kelas', (object) $wali->getAttributes()))
+            ->get(route('walas.daftar_siswa'))
+            ->assertOk()
+            ->assertSee('Counseled Student')
+            ->assertSee('Sudah Konseling')
+            ->assertSee('Belum Konseling');
     }
 
     public function test_wali_kelas_can_add_student_contact_to_its_roster(): void
@@ -753,8 +938,9 @@ class RoleRoutesTest extends TestCase
         $this->actingAs($account)
             ->post(route('walas.store_siswa'), [
                 'nama_siswa' => 'Roster Student',
-                'no_hp' => '08123456789',
-                'email' => 'roster@example.com',
+                'no_hp_siswa' => '08123456789',
+                'no_hp_orang_tua' => '08234567890',
+                'nis' => 'X1002',
             ])
             ->assertRedirect();
 
@@ -762,8 +948,9 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'nama_siswa' => 'Roster Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
-            'email' => 'roster@example.com',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => 'X1002',
         ]);
     }
 
@@ -779,13 +966,13 @@ class RoleRoutesTest extends TestCase
             'id_walas' => $wali->id,
             'nama_siswa' => 'Searchable Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456789',
+            'no_hp_orang_tua' => '08123456789',
         ]);
         $otherStudent = DaftarSiswaWalas::create([
             'id_walas' => $wali->id,
             'nama_siswa' => 'Unrelated Student',
             'kelas' => 'X-1',
-            'no_hp' => '08123456780',
+            'no_hp_orang_tua' => '08123456780',
         ]);
         foreach ([
             [$matchingStudent, 'Searchable referral reason'],
@@ -794,7 +981,7 @@ class RoleRoutesTest extends TestCase
             RujukanWalas::create([
                 'id_walas' => $wali->id,
                 'id_daftar_siswa_walas' => $student->id,
-                'no_wa' => $student->no_hp,
+                'no_wa' => $student->no_hp_orang_tua,
                 'alasan' => $reason,
                 'status' => 'pending',
                 'nama_walas_pengirim' => $wali->nama_lengkap,

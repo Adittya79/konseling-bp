@@ -11,9 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('table_jadwal_konseling', function (Blueprint $table) {
-            $table->dateTime('selesai_pada')->nullable()->after('jadwal_konseling');
-        });
+        if (Schema::hasTable('table_jadwal_konseling')
+            && ! Schema::hasColumn('table_jadwal_konseling', 'selesai_pada')) {
+            Schema::table('table_jadwal_konseling', function (Blueprint $table): void {
+                $table->dateTime('selesai_pada')->nullable()->after('jadwal_konseling');
+            });
+        }
     }
 
     /**
@@ -21,8 +24,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('table_jadwal_konseling', function (Blueprint $table) {
-            $table->dropColumn('selesai_pada');
-        });
+        if (Schema::hasTable('table_jadwal_konseling')
+            && Schema::hasColumn('table_jadwal_konseling', 'selesai_pada')) {
+            Schema::table('table_jadwal_konseling', function (Blueprint $table): void {
+                $table->dropColumn('selesai_pada');
+            });
+        }
     }
 };

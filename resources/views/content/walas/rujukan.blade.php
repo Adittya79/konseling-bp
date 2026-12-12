@@ -139,7 +139,9 @@
                             required>
                             <option value="">Pilih siswa dari daftar kelas Anda</option>
                             @foreach ($daftarSiswa as $siswa)
-                                <option value="{{ $siswa->id }}" data-no-hp="{{ $siswa->no_hp }}"
+                                <option value="{{ $siswa->id }}"
+                                    data-no-hp-siswa="{{ $siswa->no_hp_siswa }}"
+                                    data-no-hp-orang-tua="{{ $siswa->no_hp_orang_tua }}"
                                     @selected(old('id_daftar_siswa_walas') == $siswa->id)>
                                     {{ $siswa->nama_siswa }} - {{ $siswa->kelas }}
                                 </option>
@@ -158,10 +160,19 @@
                         <label for="no_hp_siswa" class="block mb-1.5 text-sm font-medium text-[#111111]">
                             Nomor HP Siswa
                         </label>
-                        <input type="tel" id="no_hp_siswa" value="{{ old('id_daftar_siswa_walas') ? $daftarSiswa->firstWhere('id', old('id_daftar_siswa_walas'))?->no_hp : '' }}"
+                        <input type="tel" id="no_hp_siswa" value="{{ old('id_daftar_siswa_walas') ? $daftarSiswa->firstWhere('id', old('id_daftar_siswa_walas'))?->no_hp_siswa : '' }}"
                             placeholder="Nomor HP akan tampil setelah siswa dipilih" readonly
                             class="w-full px-4 py-2.5 bg-[#F4F5F7] border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none">
-                        <p class="mt-1 text-xs text-gray-500">Nomor ini mengikuti data siswa dan tidak dapat diubah dari formulir rujukan.</p>
+                    </div>
+
+                    <div>
+                        <label for="no_hp_orang_tua" class="block mb-1.5 text-sm font-medium text-[#111111]">
+                            Nomor HP Orang Tua
+                        </label>
+                        <input type="tel" id="no_hp_orang_tua" value="{{ old('id_daftar_siswa_walas') ? $daftarSiswa->firstWhere('id', old('id_daftar_siswa_walas'))?->no_hp_orang_tua : '' }}"
+                            placeholder="Nomor HP akan tampil setelah siswa dipilih" readonly
+                            class="w-full px-4 py-2.5 bg-[#F4F5F7] border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none">
+                        <p class="mt-1 text-xs text-gray-500">Nomor mengikuti data daftar siswa dan tersimpan bersama rujukan.</p>
                     </div>
 
                     <div>
@@ -206,10 +217,12 @@
     <script>
         const studentSelect = document.getElementById('id_daftar_siswa_walas');
         const studentPhone = document.getElementById('no_hp_siswa');
+        const parentPhone = document.getElementById('no_hp_orang_tua');
 
         function updateStudentPhone() {
             const selectedStudent = studentSelect.options[studentSelect.selectedIndex];
-            studentPhone.value = selectedStudent?.dataset.noHp ?? '';
+            studentPhone.value = selectedStudent?.dataset.noHpSiswa ?? '';
+            parentPhone.value = selectedStudent?.dataset.noHpOrangTua ?? '';
         }
 
         studentSelect.addEventListener('change', updateStudentPhone);

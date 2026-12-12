@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\RoleAccount;
 use App\Models\Walas;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 use ZipArchive;
@@ -23,8 +23,8 @@ class WalasRosterImportTest extends TestCase
 
         try {
             file_put_contents($path, $this->makeXlsx([
-                ['nama_siswa', 'kelas', 'no_hp', 'email'],
-                ['Excel Student', 'XI-1', '08123456789', 'excel@example.test'],
+                ['nama_siswa', 'kelas', 'no_hp_siswa', 'no_hp_orang_tua', 'nis'],
+                ['Excel Student', 'XI-1', '08123456789', '08234567890', 'XI1001'],
             ]));
 
             $file = new UploadedFile(
@@ -46,8 +46,9 @@ class WalasRosterImportTest extends TestCase
             'id_walas' => $waliId,
             'nama_siswa' => 'Excel Student',
             'kelas' => 'XI-1',
-            'no_hp' => '08123456789',
-            'email' => 'excel@example.test',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => 'XI1001',
         ]);
     }
 
@@ -61,7 +62,7 @@ class WalasRosterImportTest extends TestCase
         $waliId = $walas->getKey();
         $file = UploadedFile::fake()->createWithContent(
             'siswa.csv',
-            "nama_siswa,kelas,no_hp,email\nLegacy Column Student,XII RPL 2,08123456789,legacy@example.test\n"
+            "nama_siswa,kelas,no_hp,no_hp_orang_tua,nis\nLegacy Column Student,XII RPL 2,08123456789,08234567891,XII1001\n"
         );
 
         $this->actingAs($walas)
@@ -72,6 +73,9 @@ class WalasRosterImportTest extends TestCase
             'id_walas' => $waliId,
             'nama_siswa' => 'Legacy Column Student',
             'kelas' => 'XII RPL 2',
+            'no_hp_siswa' => '08123456789',
+            'no_hp_orang_tua' => '08234567891',
+            'nis' => 'XII1001',
         ]);
     }
 
@@ -83,8 +87,8 @@ class WalasRosterImportTest extends TestCase
 
         try {
             file_put_contents($path, $this->makePdf([
-                'nama_siswa|kelas|no_hp|email',
-                'PDF Student|XI-1|08123456780|pdf@example.test',
+                'nama_siswa|kelas|no_hp_siswa|no_hp_orang_tua|nis',
+                'PDF Student|XI-1|08123456780|08234567892|XI1002',
             ]));
 
             $file = new UploadedFile($path, 'siswa.pdf', 'application/pdf', null, true);
@@ -100,8 +104,9 @@ class WalasRosterImportTest extends TestCase
             'id_walas' => $waliId,
             'nama_siswa' => 'PDF Student',
             'kelas' => 'XI-1',
-            'no_hp' => '08123456780',
-            'email' => 'pdf@example.test',
+            'no_hp_siswa' => '08123456780',
+            'no_hp_orang_tua' => '08234567892',
+            'nis' => 'XI1002',
         ]);
     }
 
@@ -111,7 +116,7 @@ class WalasRosterImportTest extends TestCase
         $path = tempnam(sys_get_temp_dir(), 'siswa-');
 
         try {
-            file_put_contents($path, "nama_siswa,kelas,no_hp,email\nOther Class Student,XI-2,08123456781,other@example.test\n");
+            file_put_contents($path, "nama_siswa,kelas,no_hp_siswa,no_hp_orang_tua\nOther Class Student,XI-2,08123456781,08234567893\n");
             $file = new UploadedFile($path, 'siswa.csv', 'text/csv', null, true);
 
             $this->actingAs($walas)
@@ -158,7 +163,7 @@ class WalasRosterImportTest extends TestCase
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-            '<< /Length '.strlen($stream).">>\nstream\n".$stream."endstream",
+            '<< /Length '.strlen($stream).">>\nstream\n".$stream.'endstream',
         ];
 
         $pdf = "%PDF-1.4\n";

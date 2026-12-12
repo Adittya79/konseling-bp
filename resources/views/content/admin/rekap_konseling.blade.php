@@ -15,8 +15,7 @@
         type="button"
         class="ms-3 mt-3 inline-flex rounded-lg bg-[#111111] p-2 text-sm font-medium text-white focus:outline-none focus:ring-4 focus:ring-amber-300 sm:hidden">
         <span class="sr-only">Buka sidebar</span>
-        <svg class="h-6 w-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-            viewBox="0 0 24 24">
+        <svg class="h-6 w-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
         </svg>
     </button>
@@ -72,8 +71,8 @@
                     @csrf
                     <button type="submit"
                         class="group flex w-full items-center rounded-lg px-3 py-2 text-[#FF6B35] hover:bg-[#1C1C1F]">
-                        <svg class="h-5 w-5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24">
+                        <svg class="h-5 w-5 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
@@ -94,39 +93,79 @@
                 </p>
             </div>
             <a href="{{ route('admin.dashboard') }}"
-                class="rounded-lg bg-[#FFD600] px-4 py-2 text-sm font-bold text-[#111111] hover:bg-amber-400">
+                class="rounded-xl bg-[#FFD600] px-4 py-2 text-sm font-bold text-[#111111] hover:bg-amber-400 transition">
                 Kembali ke Dashboard
             </a>
         </header>
 
         <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div class="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 lg:flex-row lg:items-end lg:justify-between">
+            <!-- Header Rekap + Ringkasan Jumlah -->
+            <div
+                class="flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="font-bold text-[#111111]">Data Sesi Konseling</h2>
-                    <p class="mt-1 text-sm text-gray-500">Total sesi selesai: {{ $totalCompletedSessions }}</p>
+                    <p class="mt-0.5 text-xs text-gray-500">Filter laporan berdasarkan periode dan tanggal acuan.</p>
                 </div>
+                <span
+                    class="inline-flex items-center self-start sm:self-auto rounded-full bg-amber-100 border border-[#FFD600] px-3.5 py-1 text-xs font-bold text-[#111111]">
+                    Total Sesi Selesai: {{ $totalCompletedSessions }}
+                </span>
+            </div>
+
+            <!-- Panel Filter Terpisah & Lebih Jelas -->
+            <div class="border-b border-gray-200 bg-[#F9FAFB] px-6 py-4">
                 <form method="GET" action="{{ route('admin.rekap_konseling') }}"
-                    class="flex flex-wrap items-end gap-2">
-                    <div>
-                        <label for="report_period" class="mb-1 block text-xs font-medium text-gray-600">Periode</label>
+                    class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                    <div class="lg:col-span-4">
+                        <label for="report_period"
+                            class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#111111]">
+                            <svg class="h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L14 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 018 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
+                            </svg>
+                            Periode Laporan
+                        </label>
                         <select id="report_period" name="report_period"
-                            class="rounded-lg border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                             <option value="all" @selected($reportPeriod === 'all')>Semua periode</option>
-                            <option value="week" @selected($reportPeriod === 'week')>Mingguan</option>
+                            <option value="week" @selected($reportPeriod === 'week')>Mingguan (Senin - Minggu)</option>
                             <option value="month" @selected($reportPeriod === 'month')>Bulanan</option>
                             <option value="year" @selected($reportPeriod === 'year')>Tahunan</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="report_date" class="mb-1 block text-xs font-medium text-gray-600">Tanggal acuan</label>
+
+                    <div class="lg:col-span-4">
+                        <label for="report_date"
+                            class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#111111]">
+                            <svg class="h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Tanggal Acuan
+                        </label>
                         <input id="report_date" type="date" name="report_date" value="{{ $reportDate }}"
-                            class="rounded-lg border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                     </div>
-                    <button type="submit"
-                        class="rounded-lg bg-[#111111] px-4 py-2 text-sm font-bold text-[#FFD600] hover:bg-[#222222]">
-                        Terapkan
-                    </button>
+
+                    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+                        <button type="submit"
+                            class="flex-1 sm:flex-initial inline-flex items-center justify-center rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs hover:bg-[#222222] transition">
+                            Terapkan Filter
+                        </button>
+                        @if ($reportPeriod !== 'all')
+                            <a href="{{ route('admin.rekap_konseling') }}"
+                                class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                                Reset
+                            </a>
+                        @endif
+                    </div>
                 </form>
+                <p class="mt-2.5 text-xs text-gray-500">
+                    Mingguan dihitung Senin sampai Minggu. Tanggal acuan menentukan minggu, bulan, atau tahun yang
+                    ditampilkan.
+                </p>
             </div>
 
             <div class="p-6">
@@ -148,16 +187,17 @@
                     </div>
                 @endif
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto rounded-xl border border-gray-200">
                     <table class="w-full border-collapse text-left text-sm text-gray-600">
                         <thead
                             class="border-b border-gray-200 bg-[#F4F5F7] text-xs uppercase tracking-wider text-[#111111]">
                             <tr>
-                                <th scope="col" class="px-4 py-3 font-semibold">Waktu Selesai</th>
-                                <th scope="col" class="px-4 py-3 font-semibold">Guru BP</th>
-                                <th scope="col" class="px-4 py-3 font-semibold">Siswa & Kelas</th>
-                                <th scope="col" class="px-4 py-3 font-semibold">Sumber</th>
-                                <th scope="col" class="px-4 py-3 font-semibold">Catatan Konseling</th>
+                                <th scope="col" class="px-4 py-3.5 font-semibold">Waktu Selesai</th>
+                                <th scope="col" class="px-4 py-3.5 font-semibold">Guru BP</th>
+                                <th scope="col" class="px-4 py-3.5 font-semibold">Siswa & Kelas</th>
+                                <th scope="col" class="px-4 py-3.5 font-semibold">Sumber</th>
+                                <th scope="col" class="px-4 py-3.5 font-semibold">Ringkasan Catatan</th>
+                                <th scope="col" class="px-4 py-3.5 text-center font-semibold">Detail</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -166,11 +206,11 @@
                                     $student = $session->booking?->siswa;
                                     $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
                                 @endphp
-                                <tr class="align-top hover:bg-amber-50/40">
-                                    <td class="whitespace-nowrap px-4 py-3">
+                                <tr class="align-middle hover:bg-amber-50/40 transition">
+                                    <td class="whitespace-nowrap px-4 py-3.5 font-medium text-[#111111]">
                                         {{ \Illuminate\Support\Carbon::parse($session->selesai_pada)->format('d-m-Y H:i') }}
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="px-4 py-3.5">
                                         <div class="font-semibold text-[#111111]">
                                             {{ $session->guruBp?->nama_lengkap ?? 'Guru BP tidak ditemukan' }}
                                         </div>
@@ -178,7 +218,7 @@
                                             Tingkat {{ $session->guruBp?->tingkat ?? '-' }}
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3">
+                                    <td class="px-4 py-3.5">
                                         <div class="font-medium text-[#111111]">
                                             {{ $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan' }}
                                         </div>
@@ -186,16 +226,32 @@
                                             {{ $student?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '-' }}
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3">
-                                        {{ $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas' }}
+                                    <td class="px-4 py-3.5">
+                                        <span
+                                            class="inline-flex items-center rounded-full bg-amber-100 border border-[#FFD600] px-2.5 py-0.5 text-xs font-semibold text-[#111111]">
+                                            {{ $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas' }}
+                                        </span>
                                     </td>
-                                    <td class="max-w-sm px-4 py-3">
-                                        {{ \Illuminate\Support\Str::limit($session->catatanKonseling?->catatan ?? 'Catatan belum dibuat', 120) }}
+                                    <td class="max-w-xs px-4 py-3.5 text-gray-700">
+                                        {{ \Illuminate\Support\Str::limit($session->catatanKonseling?->catatan ?? 'Catatan belum dibuat', 90) }}
+                                    </td>
+                                    <td class="px-4 py-3.5 text-center">
+                                        <button type="button" data-open-modal="modal-detail-rekap-{{ $session->id }}"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-gray-100 transition">
+                                            <svg class="h-3.5 w-3.5 text-gray-600" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            Lihat Detail
+                                        </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-4 py-6 text-center text-gray-500">
+                                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
                                         Belum ada sesi konseling selesai pada periode ini.
                                     </td>
                                 </tr>
@@ -204,12 +260,165 @@
                     </table>
                 </div>
                 <div class="mt-4">{{ $completedSessions->links() }}</div>
-                <p class="mt-3 text-xs text-gray-500">
-                    Mingguan dihitung Senin sampai Minggu. Tanggal acuan menentukan minggu, bulan, atau tahun yang ditampilkan.
-                </p>
             </div>
         </section>
     </main>
+
+    <!-- Modal Pop-up Detail Rekap di Tengah -->
+    @foreach ($completedSessions as $session)
+        @php
+            $student = $session->booking?->siswa;
+            $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
+        @endphp
+        <div id="modal-detail-rekap-{{ $session->id }}"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]" role="dialog"
+            aria-modal="true" aria-labelledby="modal-rekap-title-{{ $session->id }}">
+            <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
+                    <div>
+                        <h3 id="modal-rekap-title-{{ $session->id }}" class="text-base font-bold">Detail Rekap Konseling
+                        </h3>
+                        <p class="text-xs text-neutral-400">
+                            {{ $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan' }}
+                            ({{ $student?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '-' }})
+                        </p>
+                    </div>
+                    <button type="button" data-close-modal="modal-detail-rekap-{{ $session->id }}"
+                        class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
+                        aria-label="Tutup modal detail rekap">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="max-h-[75vh] overflow-y-auto space-y-4 p-6 text-sm text-gray-700">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">Waktu Sesi</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $session->jadwal_konseling ? \Illuminate\Support\Carbon::parse($session->jadwal_konseling)->format('d-m-Y H:i') : '-' }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">Waktu Selesai</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ \Illuminate\Support\Carbon::parse($session->selesai_pada)->format('d-m-Y H:i') }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">Guru BP Penanggung Jawab</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $session->guruBp?->nama_lengkap ?? 'Guru BP tidak ditemukan' }}
+                                @if ($session->guruBp?->tingkat)
+                                    (Tingkat {{ $session->guruBp->tingkat }})
+                                @endif
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">Sumber</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas' }}
+                            </span>
+                        </div>
+
+                        @if ($session->rujukanWalas)
+                            <div class="rounded-xl border border-gray-200 p-3">
+                                <span class="block text-gray-500">No. HP Siswa</span>
+                                <span class="mt-0.5 block font-semibold text-[#111111]">
+                                    {{ $session->rujukanWalas->no_hp_siswa ?? $rosterStudent?->no_hp_siswa ?? '-' }}
+                                </span>
+                            </div>
+                            <div class="rounded-xl border border-gray-200 p-3">
+                                <span class="block text-gray-500">No. HP Orang Tua</span>
+                                <span class="mt-0.5 block font-semibold text-[#111111]">
+                                    {{ $session->rujukanWalas->no_hp_orang_tua ?? $rosterStudent?->no_hp_orang_tua ?? '-' }}
+                                </span>
+                            </div>
+                        @elseif ($student?->no_wa)
+                            <div class="rounded-xl border border-gray-200 p-3 sm:col-span-2">
+                                <span class="block text-gray-500">No. HP Siswa</span>
+                                <span class="mt-0.5 block font-semibold text-[#111111]">{{ $student->no_wa }}</span>
+                            </div>
+                        @endif
+
+                        @if ($session->catatanKonseling?->tingkat_masalah)
+                            <div class="rounded-xl border border-gray-200 p-3 sm:col-span-2">
+                                <span class="block text-gray-500">Tingkat Masalah</span>
+                                <span class="mt-0.5 block font-semibold text-[#111111]">
+                                    {{ ucfirst($session->catatanKonseling->tingkat_masalah) }}
+                                </span>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-xs">
+                        <div class="font-semibold uppercase tracking-wide text-gray-500">Alasan Pengajuan / Rujukan</div>
+                        <p class="mt-1 whitespace-pre-line leading-relaxed text-[#111111]">
+                            {{ $session->booking?->alasan ?? $session->rujukanWalas?->alasan ?? '-' }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-xs">
+                        <div class="font-semibold uppercase tracking-wide text-gray-500">Catatan Konseling</div>
+                        <p class="mt-1 whitespace-pre-line leading-relaxed text-[#111111]">
+                            {{ $session->catatanKonseling?->catatan ?? 'Catatan belum dibuat.' }}
+                        </p>
+                    </div>
+
+                    @if ($session->catatanKonseling?->tindak_lanjut)
+                        <div class="rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-xs">
+                            <div class="font-semibold uppercase tracking-wide text-gray-500">Tindak Lanjut</div>
+                            <p class="mt-1 whitespace-pre-line leading-relaxed text-[#111111]">
+                                {{ $session->catatanKonseling->tindak_lanjut }}
+                            </p>
+                        </div>
+                    @endif
+
+                    <div class="flex items-center justify-end border-t border-gray-200 pt-4">
+                        <button type="button" data-close-modal="modal-detail-rekap-{{ $session->id }}"
+                            class="rounded-xl bg-[#111111] px-4 py-2 text-xs font-bold text-white hover:bg-[#222222] transition">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-open-modal'));
+                    if (modal) {
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-close-modal'));
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[role="dialog"]').forEach((modal) => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>
 

@@ -15,8 +15,8 @@
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
         <span class="sr-only">Open sidebar</span>
-        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-            fill="none" viewBox="0 0 24 24">
+        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+            viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
         </svg>
     </button>
@@ -36,7 +36,8 @@
                             </path>
                         </svg>
                     </div>
-                    <span class="self-center text-lg font-bold tracking-wide whitespace-nowrap text-white">Konseling BP</span>
+                    <span class="self-center text-lg font-bold tracking-wide whitespace-nowrap text-white">Konseling
+                        BP</span>
                 </a>
                 <ul class="space-y-2 font-medium">
                     <li>
@@ -94,8 +95,8 @@
                     <button type="submit"
                         class="w-full flex items-center px-3 py-2 text-[#FF6B35] rounded-lg hover:bg-[#1C1C1F] group">
                         <svg class="shrink-0 w-5 h-5 text-[#FF6B35] transition duration-75 group-hover:text-[#FF4D2D]"
-                            aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            fill="none" viewBox="0 0 24 24">
+                            aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+                            viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
@@ -110,10 +111,10 @@
     <div class="p-6 sm:ml-64">
         @if (session('success'))
             <div class="mb-4 rounded-xl bg-amber-50 border border-[#FFD600] p-4 text-sm font-medium text-[#111111]">
-                {{ session('success') }}</div>
+                {{ session('success') }}
+            </div>
         @endif
-
-        <!-- Header Atas -->
+        <!--Header Atas -->
         <div
             class="flex justify-between items-center bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm mb-6">
             <div>
@@ -198,87 +199,135 @@
 
         <!-- Table Section -->
         <div class="overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-white">
-            <div class="flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-4 md:flex-row md:items-center md:justify-between">
-                <h2 class="font-bold text-[#111111]">Daftar Rujukan & Konseling Siswa Perwalian</h2>
-                <div class="flex flex-wrap items-center gap-2">
-                    <form method="GET" action="{{ route('walas.dashboard_walas') }}" class="flex gap-2">
-                        <input type="search" name="search" value="{{ $search }}"
-                            placeholder="Cari siswa, kelas, alasan..." aria-label="Cari rujukan siswa"
-                            class="w-full rounded-lg border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600] sm:w-64">
-                        <button type="submit"
-                            class="rounded-lg bg-[#111111] px-4 py-2 text-sm font-bold text-[#FFD600] hover:bg-[#222222]">
-                            Cari
-                        </button>
-                    </form>
-                    <a href="{{ route('walas.buat_rujukan') }}"
-                        class="rounded-lg bg-[#FFD600] px-3.5 py-2 text-xs font-bold text-[#111111] shadow-sm transition hover:bg-amber-400">
-                        + Buat Rujukan Baru
-                    </a>
+            <!-- Header Tabel -->
+            <div
+                class="flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="font-bold text-[#111111]">Daftar Rujukan & Konseling Siswa Perwalian</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Pantau status rujukan dan jadwal konseling siswa kelas Anda.
+                    </p>
                 </div>
+                <a href="{{ route('walas.buat_rujukan') }}"
+                    class="inline-flex items-center justify-center rounded-xl bg-[#FFD600] px-4 py-2.5 text-xs font-bold text-[#111111] shadow-sm transition hover:bg-amber-400">
+                    + Buat Rujukan Baru
+                </a>
             </div>
+
+            <!-- Bar Search Terpisah & Lebih Jelas -->
+            <div class="border-b border-gray-200 bg-[#F9FAFB] px-6 py-4">
+                <form method="GET" action="{{ route('walas.dashboard_walas') }}"
+                    class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="relative flex-1">
+                        <label for="search-rujukan" class="sr-only">Cari rujukan siswa</label>
+                        <div
+                            class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+                            </svg>
+                        </div>
+                        <input id="search-rujukan" type="search" name="search" value="{{ $search }}"
+                            placeholder="Cari nama siswa, kelas, atau alasan rujukan..."
+                            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-[#111111] placeholder-gray-400 shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="submit"
+                            class="inline-flex items-center justify-center rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs hover:bg-[#222222] transition">
+                            Cari Data
+                        </button>
+                        @if (!empty($search))
+                            <a href="{{ route('walas.dashboard_walas') }}"
+                                class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                                Reset
+                            </a>
+                        @endif
+                    </div>
+                </form>
+                @if (!empty($search))
+                    <p class="mt-2 text-xs text-gray-600">
+                        Menampilkan hasil pencarian untuk: <span class="font-bold text-[#111111]">"{{ $search }}"</span>
+                    </p>
+                @endif
+            </div>
+
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left text-sm text-gray-600">
                     <thead
                         class="bg-[#F4F5F7] border-b border-gray-200 text-[#111111] uppercase text-xs tracking-wider">
                         <tr>
-                            <th scope="col" class="px-6 py-3 font-semibold">Nama Siswa & Kelas</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Usulan / Jadwal Konseling</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Alasan</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Sumber</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Nama Siswa & Kelas</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Usulan / Jadwal Konseling</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Alasan</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Sumber & Status</th>
+                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Detail</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($daftarRujukan as $rujukan)
-                            <tr class="hover:bg-amber-50/40 transition">
-                                <td class="px-6 py-4">
-                                    <div class="font-semibold text-[#111111]">
-                                        {{ $rujukan->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan' }}</div>
-                                    <div class="text-xs text-gray-400">
-                                        {{ $rujukan->daftarSiswaWalas?->kelas ?? '-' }}
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 text-gray-700">
-                                    @if ($rujukan->jadwal?->jadwal_konseling)
-                                        <span class="mt-1 block text-xs font-semibold text-blue-700">
-                                            Jadwal: {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_konseling)->format('d M Y H:i') }}
-                                        </span>
-                                    @elseif ($rujukan->jadwal?->jadwal_diajukan)
-                                        <span class="text-amber-700">Usulan:
-                                            {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_diajukan)->format('d M Y H:i') }}</span>
-                                    @else
-                                        <span class="text-gray-500">Belum dijadwalkan</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 text-gray-700">{{ $rujukan->alasan }}</td>
-                                <td class="px-6 py-4">
-                                    <span
-                                        class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#111111] border border-[#FFD600]">
-                                        Rujukan wali kelas
-                                    </span>
-                                    <div class="mt-1 text-xs text-gray-500">
-                                        {{ $rujukan->jadwal?->selesai_pada !== null
-                                            ? 'Sesi selesai'
-                                            : ($rujukan->status === 'approved' ? 'Jadwal disetujui' : ucfirst($rujukan->status ?? 'pending')) }}
-                                    </div>
-                                    <div class="mt-1 text-xs text-gray-500">
-                                        Pengirim: {{ $rujukan->nama_walas_pengirim }} ({{ $rujukan->kelas_walas_pengirim }})
-                                    </div>
-                                    @if ($rujukan->status !== 'rejected' && $rujukan->guru_bp_whatsapp->isNotEmpty())
-                                        <div class="mt-2 space-y-1">
-                                            @foreach ($rujukan->guru_bp_whatsapp as $guru)
-                                                <a href="{{ $guru['url'] }}" target="_blank" rel="noopener noreferrer"
-                                                    class="block text-xs font-semibold text-green-700 hover:underline">
-                                                    Chat {{ $guru['nama'] }} via WhatsApp
-                                                </a>
-                                            @endforeach
-                                            <span class="block text-[10px] text-gray-500">Pesan terkirim hanya setelah Anda menekan Kirim di WhatsApp.</span>
-                                        </div>
-                                    @endif
-                                </td>
-                            </tr>
+                                                <tr class="align-middle hover:bg-amber-50/40 transition">
+                                                    <td class="px-6 py-4">
+                                                        <div class="font-semibold text-[#111111]">
+                                                            {{ $rujukan->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan' }}
+                                                        </div>
+                                                        <div class="text-xs text-gray-400">
+                                                            {{ $rujukan->daftarSiswaWalas?->kelas ?? $rujukan->kelas_walas_pengirim ?? '-' }}
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-6 py-4 text-gray-700">
+                                                        @if ($rujukan->jadwal?->jadwal_konseling)
+                                                            <span class="block text-xs font-semibold text-blue-700">
+                                                                Jadwal:
+                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_konseling)->format('d M Y H:i') }}
+                                                            </span>
+                                                        @elseif ($rujukan->jadwal?->jadwal_diajukan)
+                                                            <span class="text-amber-700 font-medium">Usulan:
+                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_diajukan)->format('d M Y H:i') }}</span>
+                                                        @else
+                                                            <span class="text-gray-500">Belum dijadwalkan</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="max-w-xs px-6 py-4 text-gray-700">
+                                                        {{ \Illuminate\Support\Str::limit($rujukan->alasan, 80) }}
+                                                    </td>
+                                                    <td class="px-6 py-4">
+                                                        <span
+                                                            class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#111111] border border-[#FFD600]">
+                                                            Rujukan wali kelas
+                                                        </span>
+                                                        <div class="mt-1 text-xs text-gray-500">
+                                                            {{ $rujukan->jadwal?->selesai_pada !== null
+                            ? 'Sesi selesai'
+                            : ($rujukan->status === 'approved' ? 'Jadwal disetujui' : ucfirst($rujukan->status ?? 'pending')) }}
+                                                        </div>
+                                                        @if ($rujukan->status !== 'rejected' && $rujukan->guru_bp_whatsapp->isNotEmpty())
+                                                            <div class="mt-2 space-y-1">
+                                                                @foreach ($rujukan->guru_bp_whatsapp as $guru)
+                                                                    <a href="{{ $guru['url'] }}" target="_blank" rel="noopener noreferrer"
+                                                                        class="block text-xs font-semibold text-green-700 hover:underline">
+                                                                        Chat {{ $guru['nama'] }} via WhatsApp
+                                                                    </a>
+                                                                @endforeach
+                                                            </div>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-6 py-4 text-center">
+                                                        <button type="button" data-open-modal="modal-detail-rujukan-{{ $rujukan->id }}"
+                                                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-gray-100 transition">
+                                                            <svg class="h-3.5 w-3.5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                            </svg>
+                                                            Lihat Detail
+                                                        </button>
+                                                    </td>
+                                                </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-4 text-center text-gray-500">Belum ada rujukan.</td>
+                                <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                    {{ !empty($search) ? 'Tidak ditemukan rujukan yang sesuai dengan pencarian.' : 'Belum ada rujukan.' }}
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -287,6 +336,111 @@
         </div>
     </div>
 
+    <!-- Modal Pop-up Detail Rujukan di Tengah -->
+    @foreach ($daftarRujukan as $rujukan)
+        <div id="modal-detail-rujukan-{{ $rujukan->id }}"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+            role="dialog" aria-modal="true" aria-labelledby="modal-detail-title-{{ $rujukan->id }}">
+            <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
+                    <div>
+                        <h3 id="modal-detail-title-{{ $rujukan->id }}" class="text-base font-bold">Detail Rujukan Konseling</h3>
+                        <p class="text-xs text-neutral-400">
+                            {{ $rujukan->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan' }}
+                            ({{ $rujukan->daftarSiswaWalas?->kelas ?? $rujukan->kelas_walas_pengirim ?? '-' }})
+                        </p>
+                    </div>
+                    <button type="button" data-close-modal="modal-detail-rujukan-{{ $rujukan->id }}"
+                        class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
+                        aria-label="Tutup modal detail">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="space-y-4 p-6 text-sm text-gray-700">
+                    <div class="rounded-xl border border-gray-200 bg-[#F9FAFB] p-4">
+                        <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">Alasan Lengkap</div>
+                        <p class="mt-1 leading-relaxed text-[#111111]">{{ $rujukan->alasan }}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">No. HP Siswa</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $rujukan->no_hp_siswa ?? $rujukan->daftarSiswaWalas?->no_hp_siswa ?? '-' }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">No. HP Orang Tua</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $rujukan->no_hp_orang_tua ?? $rujukan->daftarSiswaWalas?->no_hp_orang_tua ?? '-' }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">NIS</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $rujukan->daftarSiswaWalas?->nis ?: '-' }}
+                            </span>
+                        </div>
+                        <div class="rounded-xl border border-gray-200 p-3">
+                            <span class="block text-gray-500">Guru BP Penanggung Jawab</span>
+                            <span class="mt-0.5 block font-semibold text-[#111111]">
+                                {{ $rujukan->jadwal?->guruBp?->nama_lengkap ?? 'Belum ditangani' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-gray-500">
+                        Pengirim: <span class="font-semibold text-[#111111]">{{ $rujukan->nama_walas_pengirim }} ({{ $rujukan->kelas_walas_pengirim }})</span>
+                    </div>
+
+                    <div class="flex items-center justify-end border-t border-gray-200 pt-4">
+                        <button type="button" data-close-modal="modal-detail-rujukan-{{ $rujukan->id }}"
+                            class="rounded-xl bg-[#111111] px-4 py-2 text-xs font-bold text-white hover:bg-[#222222] transition">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
     @include('components.login-success-popup')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-open-modal'));
+                    if (modal) {
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-close-modal'));
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[role="dialog"]').forEach((modal) => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>
+
+</html>

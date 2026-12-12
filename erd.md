@@ -4,10 +4,9 @@ ERD berikut merepresentasikan struktur database aplikasi konseling BP berdasarka
 
 ```mermaid
 erDiagram
-    USERS ||--o{ SESSIONS : "memiliki"
-
     GURU_BP ||--o{ CATATAN_KONSELING : "mencatat"
-    SISWA ||--o{ CATATAN_KONSELING : "memiliki"
+    SISWA o|--o{ CATATAN_KONSELING : "memiliki"
+    KONTAK_SISWA_WALAS o|--o{ CATATAN_KONSELING : "memiliki"
 
     SISWA ||--o{ BOOK_MANDIRI : "mengajukan"
     BOOK_MANDIRI ||--o| JADWAL_KONSELING : "memiliki"
@@ -70,7 +69,7 @@ erDiagram
         string nama_lengkap
         string email UK
         string password
-        string asal_kelas
+        string asal_kelas "DB column: Asal Kelas"
         string no_wa "nullable"
         string remember_token "nullable"
         timestamp email_verified_at "nullable"
@@ -83,8 +82,9 @@ erDiagram
         bigint id_walas FK
         string nama_siswa
         string kelas
-        string no_hp
-        string email "nullable"
+        string no_hp_siswa "nullable"
+        string no_hp_orang_tua
+        string nis "nullable"
         timestamp created_at
         timestamp updated_at
     }
@@ -94,6 +94,8 @@ erDiagram
         bigint id_walas FK
         bigint id_daftar_siswa_walas FK "nullable"
         string no_wa "nullable"
+        string no_hp_siswa "nullable"
+        string no_hp_orang_tua "nullable"
         text alasan
         string status
         string nama_walas_pengirim "nullable"
@@ -120,6 +122,7 @@ erDiagram
         bigint id_guru_bp FK "nullable"
         datetime jadwal_diajukan "nullable"
         datetime jadwal_konseling "nullable"
+        timestamp selesai_pada "nullable"
         timestamp created_at
         timestamp updated_at
     }
@@ -127,7 +130,9 @@ erDiagram
     CATATAN_KONSELING {
         bigint id PK
         bigint id_guru_bp FK
-        bigint id_siswa FK
+        bigint id_siswa FK "nullable"
+        bigint id_daftar_siswa_walas FK "nullable"
+        bigint id_jadwal_konseling FK "nullable, unique"
         text catatan
         enum tingkat_masalah "rendah, sedang, tinggi"
         text tindak_lanjut "nullable"
@@ -145,9 +150,15 @@ erDiagram
 ## Aturan Relasi Utama
 
 - Wali kelas mengelola daftar kontak siswa dan dapat membuat rujukan untuk siswa dalam daftar tersebut.
+- Daftar siswa wali kelas menyimpan nomor HP siswa dan orang tua secara terpisah beserta NIS. Rujukan menyimpan snapshot kedua nomor HP agar tersedia di inbox Guru BP.
+- Status konseling pada daftar siswa diturunkan dari keberadaan catatan konseling yang terhubung ke siswa roster.
 - Rujukan wali kelas sekarang terhubung ke `table_kontak_walas`; perubahan relasi ini menjadikan `id_siswa` pada rujukan lama tidak lagi digunakan.
 - Siswa dapat membuat booking konseling mandiri.
 - Booking mandiri atau rujukan wali kelas dapat memiliki satu jadwal konseling.
-- Guru BP dapat menangani jadwal konseling serta membuat catatan konseling untuk siswa.
-- Foreign key pada entitas transaksi menggunakan aksi hapus `CASCADE`, sedangkan relasi jadwal ke guru BP menggunakan `NULL ON DELETE`.
-- Kolom `id_daftar_siswa_walas` bersifat nullable dengan `NULL ON DELETE` agar rujukan dapat tetap tersimpan jika data daftar siswa wali kelas dihapus.
+- Guru BP dapat menangani jadwal konseling serta membuat catatan konseling untuk siswa. Jadwal mencatat waktu selesai pada `selesai_pada`.
+- `sessions.user_id` berupa string dan menyimpan ID akun berformat `role:id`; kolom ini tidak memiliki foreign key ke tabel `users`.
+- `table_kontak_walas.id_walas` dipakai sebagai referensi logis, tetapi saat ini tidak memiliki foreign key fisik.
+- Penghapusan wali kelas menghapus rujukannya (`CASCADE`); penghapusan data roster mengosongkan `id_daftar_siswa_walas` pada rujukan (`SET NULL`).
+- Penghapusan booking atau rujukan menghapus jadwal terkait (`CASCADE`), sedangkan penghapusan Guru BP mengosongkan `id_guru_bp` pada jadwal (`SET NULL`).
+- Penghapusan Guru BP atau akun siswa menghapus catatan konseling/booking terkait (`CASCADE`). Relasi catatan ke roster dan jadwal tidak menghapus catatan secara otomatis.
+- Nama tabel fisik saat ini: `users`, `table__guru_bp`, `table__walas`, `table__siswa`, `table_kontak_walas`, `table__rujukan__walas`, `table__book__mandiri`, `table_jadwal_konseling`, `table__catatan__konseling`, `sessions`, dan `password_reset_tokens`.

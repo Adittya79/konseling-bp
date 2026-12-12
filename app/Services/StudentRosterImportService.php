@@ -19,12 +19,27 @@ class StudentRosterImportService
     private const HEADER_ALIASES = [
         'nama_siswa' => ['nama_siswa', 'nama', 'nama_lengkap'],
         'kelas' => ['kelas', 'kelas_siswa'],
-        'no_hp' => ['no_hp', 'nomor_hp', 'no_telepon', 'telepon', 'hp'],
-        'email' => ['email', 'alamat_email'],
+        'no_hp_siswa' => [
+            'no_hp_siswa',
+            'no_hp_murid',
+            'nomor_hp_siswa',
+            'hp_siswa',
+            'no_hp',
+        ],
+        'no_hp_orang_tua' => [
+            'no_hp_orang_tua',
+            'no_hp_ortu',
+            'nomor_hp_orang_tua',
+            'nomor_hp_ortu',
+            'nomor_hp',
+            'no_telepon_orang_tua',
+            'telepon_orang_tua',
+        ],
+        'nis' => ['nis', 'nomor_induk_siswa'],
     ];
 
     /**
-     * @return list<array{row_number: int, nama_siswa: string, kelas: string, no_hp: string, email: string}>
+     * @return list<array{row_number: int, nama_siswa: string, kelas: string, no_hp_siswa: string, no_hp_orang_tua: string, nis: string}>
      */
     public function read(UploadedFile $file): array
     {
@@ -213,11 +228,13 @@ class StudentRosterImportService
 
             if (str_contains($line, '|')) {
                 $rows[] = array_map('trim', explode('|', trim($line, "| \t")));
+
                 continue;
             }
 
             if (str_contains($line, "\t")) {
                 $rows[] = array_map('trim', explode("\t", $line));
+
                 continue;
             }
 
@@ -232,7 +249,7 @@ class StudentRosterImportService
 
     /**
      * @param  array<int, array<int, mixed>>  $rows
-     * @return list<array{row_number: int, nama_siswa: string, kelas: string, no_hp: string, email: string}>
+     * @return list<array{row_number: int, nama_siswa: string, kelas: string, no_hp_siswa: string, no_hp_orang_tua: string, nis: string}>
      */
     private function mapRows(array $rows): array
     {
@@ -254,10 +271,13 @@ class StudentRosterImportService
             }
         }
 
-        $missing = array_diff(['nama_siswa', 'kelas', 'no_hp'], array_keys($columns));
+        $missing = array_diff(
+            ['nama_siswa', 'kelas', 'no_hp_siswa', 'no_hp_orang_tua'],
+            array_keys($columns)
+        );
         if ($missing !== []) {
             throw ValidationException::withMessages([
-                'file' => 'Header wajib: nama_siswa, kelas, no_hp. Header email bersifat opsional.',
+                'file' => 'Header wajib: nama_siswa, kelas, no_hp_siswa, no_hp_orang_tua. Header nis bersifat opsional.',
             ]);
         }
 
@@ -271,8 +291,9 @@ class StudentRosterImportService
                 'row_number' => $index + 2,
                 'nama_siswa' => $this->cell($row, $columns['nama_siswa']),
                 'kelas' => $this->cell($row, $columns['kelas']),
-                'no_hp' => $this->cell($row, $columns['no_hp']),
-                'email' => isset($columns['email']) ? $this->cell($row, $columns['email']) : '',
+                'no_hp_siswa' => $this->cell($row, $columns['no_hp_siswa']),
+                'no_hp_orang_tua' => $this->cell($row, $columns['no_hp_orang_tua']),
+                'nis' => isset($columns['nis']) ? $this->cell($row, $columns['nis']) : '',
             ];
         }
 

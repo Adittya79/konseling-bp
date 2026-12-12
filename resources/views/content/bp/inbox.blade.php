@@ -155,7 +155,7 @@
                         class="bg-[#F4F5F7] border-b border-gray-200 text-[#111111] uppercase text-xs tracking-wider">
                         <tr>
                             <th scope="col" class="px-6 py-3 font-semibold">Siswa & Kelas</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">WhatsApp</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">No. HP Siswa / Orang Tua</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Sumber / Status Masuk</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Alasan / Topik</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Waktu</th>
@@ -174,11 +174,33 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    @if ($item['wa_url'])
-                                        <a href="{{ $item['wa_url'] }}" target="_blank" rel="noopener noreferrer"
-                                            class="font-medium text-green-700 hover:underline">
-                                            {{ $item['no_wa'] }}
-                                        </a>
+                                    @if ($item['no_hp_siswa'] || $item['no_hp_orang_tua'])
+                                        @if ($item['no_hp_siswa'])
+                                            <div>
+                                                <span class="text-xs text-gray-500">Siswa:</span>
+                                                @if ($item['wa_siswa_url'])
+                                                    <a href="{{ $item['wa_siswa_url'] }}" target="_blank" rel="noopener noreferrer"
+                                                        class="font-medium text-green-700 hover:underline">
+                                                        {{ $item['no_hp_siswa'] }}
+                                                    </a>
+                                                @else
+                                                    {{ $item['no_hp_siswa'] }}
+                                                @endif
+                                            </div>
+                                        @endif
+                                        @if ($item['no_hp_orang_tua'])
+                                            <div class="mt-1">
+                                                <span class="text-xs text-gray-500">Orang Tua:</span>
+                                                @if ($item['wa_orang_tua_url'])
+                                                    <a href="{{ $item['wa_orang_tua_url'] }}" target="_blank" rel="noopener noreferrer"
+                                                        class="font-medium text-green-700 hover:underline">
+                                                        {{ $item['no_hp_orang_tua'] }}
+                                                    </a>
+                                                @else
+                                                    {{ $item['no_hp_orang_tua'] }}
+                                                @endif
+                                            </div>
+                                        @endif
                                     @else
                                         <span class="text-gray-400">Belum ada</span>
                                     @endif

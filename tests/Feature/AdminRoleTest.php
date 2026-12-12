@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\BookMandiri;
+use App\Models\CatatanKonseling;
 use App\Models\GuruBp;
 use App\Models\JadwalKonseling;
 use App\Models\RoleAccount;
 use App\Models\siswa;
 use App\Models\User;
+use App\Models\Walas;
 use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -159,12 +161,22 @@ class AdminRoleTest extends TestCase
                 'alasan' => 'Report test session '.($index + 1),
                 'status' => 'approved',
             ]);
-            JadwalKonseling::create([
+            $schedule = JadwalKonseling::create([
                 'id_book_mandiri' => $booking->id,
                 'id_guru_bp' => $teacher->id,
                 'jadwal_konseling' => $completedAt,
                 'selesai_pada' => $completedAt,
             ]);
+            if ($index === 0) {
+                CatatanKonseling::create([
+                    'id_guru_bp' => $teacher->id,
+                    'id_siswa' => $student->id,
+                    'id_jadwal_konseling' => $schedule->id,
+                    'catatan' => 'Detail lengkap catatan sesi',
+                    'tingkat_masalah' => 'sedang',
+                    'tindak_lanjut' => 'Jadwalkan evaluasi lanjutan',
+                ]);
+            }
         }
 
         $this->actingAs(RoleAccount::fromRole('admin', (object) $admin->getAttributes()));
@@ -204,6 +216,9 @@ class AdminRoleTest extends TestCase
             'report_date' => '2026-12-07',
         ]))
             ->assertOk()
+            ->assertSee('Lihat detail rekap')
+            ->assertSee('Detail lengkap catatan sesi')
+            ->assertSee('Jadwalkan evaluasi lanjutan')
             ->assertViewHas('totalCompletedSessions', 4);
     }
 
@@ -266,5 +281,67 @@ class AdminRoleTest extends TestCase
             'tingkat' => '11',
             'no_wa' => '081234567890',
         ]);
+    }
+
+    public function test_admin_can_edit_and_delete_accounts_and_see_guru_bp_grade(): void
+    {
+        $admin = User::create([
+            'name' => 'Account Admin',
+            'email' => 'account-admin@example.test',
+            'password' => Hash::make('AdminPass12345'),
+            'role' => 'admin',
+        ]);
+        $teacher = GuruBp::create([
+            'nama_lengkap' => 'Account Teacher',
+            'email' => 'account-teacher@example.test',
+            'password' => Hash::make('TeacherPass123'),
+            'tingkat' => '10',
+            'no_wa' => '081234567890',
+        ]);
+        $wali = Walas::create([
+            'nama_lengkap' => 'Account Wali',
+            'email' => 'account-wali@example.test',
+            'password' => Hash::make('WaliPass123'),
+            'Kelas Yang Di Walikelasi' => 'X-1',
+        ]);
+        $this->actingAs(RoleAccount::fromRole('admin', (object) $admin->getAttributes()));
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Tingkat 10');
+
+        $this->patch(route('admin.users.update', ['role' => 'wali_kelas', 'id' => $wali->id]), [
+            'nama_lengkap' => 'Edited Wali',
+            'email' => 'edited-wali@example.test',
+            'kelas' => 'XI-2',
+        ])->assertRedirect();
+
+        $updatedWali = Walas::findOrFail($wali->id);
+        $this->assertSame('Edited Wali', $updatedWali->nama_lengkap);
+        $this->assertSame('edited-wali@example.test', $updatedWali->email);
+        $this->assertSame('XI-2', $updatedWali->kelas_yang_diwalikelasi);
+
+        $this->patch(route('admin.users.update', ['role' => 'guru_bp', 'id' => $teacher->id]), [
+            'nama_lengkap' => 'Edited Teacher',
+            'email' => 'edited-teacher@example.test',
+            'tingkat' => '12',
+            'no_wa' => '081298765432',
+            'password' => '',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas($teacher->getTable(), [
+            'id' => $teacher->id,
+            'nama_lengkap' => 'Edited Teacher',
+            'tingkat' => '12',
+            'no_wa' => '081298765432',
+        ]);
+
+        $this->delete(route('admin.users.destroy', ['role' => 'guru_bp', 'id' => $teacher->id]))
+            ->assertRedirect();
+        $this->assertDatabaseMissing($teacher->getTable(), ['id' => $teacher->id]);
+
+        $this->delete(route('admin.users.destroy', ['role' => 'admin', 'id' => $admin->id]))
+            ->assertSessionHasErrors('account');
+        $this->assertDatabaseHas('users', ['id' => $admin->id, 'role' => 'admin']);
     }
 }

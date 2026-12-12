@@ -116,9 +116,14 @@
                 {{ session('success') }}
             </div>
         @endif
+        @if ($errors->has('account'))
+            <div class="mb-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                <x-input-error :messages="$errors->get('account')" />
+            </div>
+        @endif
 
         <details class="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
-            @if ($errors->any()) open @endif>
+            @if ($errors->any() && !old('_account_edit') && !$errors->has('account')) open @endif>
             <summary class="cursor-pointer font-bold text-[#111111]">Tambah akun pengguna</summary>
             <form method="POST" action="{{ route('admin.users.store') }}" class="mt-4 grid gap-4 md:grid-cols-2">
                 @csrf
@@ -336,7 +341,7 @@
                             </svg>
                         </span>
                         <input type="search" name="user_search" value="{{ $userSearch }}"
-                            placeholder="Cari nama, email, role, kelas..." aria-label="Cari akun pengguna"
+                            placeholder="Cari nama, email, role, kelas, tingkat..." aria-label="Cari akun pengguna"
                             class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] pl-10 pr-3.5 py-2 text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                     </div>
                     <button type="submit"
@@ -356,15 +361,20 @@
                     <thead
                         class="bg-[#F4F5F7] border-b border-gray-200 text-[#111111] uppercase text-xs tracking-wider">
                         <tr>
-                            <th scope="col" class="px-6 py-3 font-semibold">Nama Users</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Role</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Email</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Kelas</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Nama Users</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Role</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Email</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Kelas</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Tingkat</th>
+                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($users ?? [] as $user)
-                            <tr class="hover:bg-amber-50/40 transition">
+                            @php
+                                $modalAccountId = "modal-edit-account-{$user['role_key']}-{$user['id']}";
+                            @endphp
+                            <tr class="align-middle hover:bg-amber-50/40 transition">
                                 <td class="px-6 py-4 font-semibold text-[#111111]">{{ $user['name'] }}</td>
                                 <td class="px-6 py-4">
                                     <span
@@ -375,10 +385,40 @@
                                 </td>
                                 <td class="px-6 py-4 text-gray-700">{{ $user['email'] }}</td>
                                 <td class="px-6 py-4 text-gray-700">{{ $user['class'] ?? '-' }}</td>
+                                <td class="px-6 py-4 text-gray-700">
+                                    {{ $user['role_key'] === 'guru_bp' && $user['tingkat'] ? 'Tingkat '.$user['tingkat'] : '-' }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button type="button" data-open-modal="{{ $modalAccountId }}"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            Edit
+                                        </button>
+
+                                        <form method="POST"
+                                            action="{{ route('admin.users.destroy', ['role' => $user['role_key'], 'id' => $user['id']]) }}"
+                                            onsubmit="return confirm('Yakin ingin menghapus akun {{ $user['name'] }}? Data yang masih memiliki riwayat tidak dapat dihapus.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition">
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-4 text-center text-gray-500">Belum ada data user.
+                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada data user.
                                 </td>
                             </tr>
                         @endforelse
@@ -463,8 +503,127 @@
             </div>
             <div class="px-6 py-4">{{ $bookings->links() }}</div>
         </section>
-
     </div>
+
+    <!-- Modal Pop-up Edit Akun Pengguna di Tengah -->
+    @foreach ($users ?? [] as $user)
+        @php
+            $accountEditWasSubmitted =
+                (string) old('account_id') === (string) $user['id']
+                && old('account_role') === $user['role_key'];
+            $modalAccountId = "modal-edit-account-{$user['role_key']}-{$user['id']}";
+        @endphp
+        <div id="{{ $modalAccountId }}"
+            class="fixed inset-0 z-50 {{ $accountEditWasSubmitted ? 'flex' : 'hidden' }} items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+            role="dialog" aria-modal="true" aria-labelledby="modal-title-{{ $user['role_key'] }}-{{ $user['id'] }}">
+            <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
+                    <div>
+                        <h3 id="modal-title-{{ $user['role_key'] }}-{{ $user['id'] }}" class="text-base font-bold">
+                            Edit Akun ({{ $user['role'] }})
+                        </h3>
+                        <p class="text-xs text-neutral-400">Perbarui informasi akun {{ $user['name'] }}.</p>
+                    </div>
+                    <button type="button" data-close-modal="{{ $modalAccountId }}"
+                        class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
+                        aria-label="Tutup modal edit akun">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form method="POST"
+                    action="{{ route('admin.users.update', ['role' => $user['role_key'], 'id' => $user['id']]) }}"
+                    class="space-y-4 p-6">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="_account_edit" value="1">
+                    <input type="hidden" name="account_id" value="{{ $user['id'] }}">
+                    <input type="hidden" name="account_role" value="{{ $user['role_key'] }}">
+
+                    @if ($accountEditWasSubmitted)
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                            <x-input-error :messages="$errors->all()" />
+                        </div>
+                    @endif
+
+                    <div>
+                        <label for="account-name-{{ $user['role_key'] }}-{{ $user['id'] }}"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Nama Lengkap</label>
+                        <input id="account-name-{{ $user['role_key'] }}-{{ $user['id'] }}" name="nama_lengkap"
+                            value="{{ $accountEditWasSubmitted ? old('nama_lengkap') : $user['name'] }}" required
+                            class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="account-email-{{ $user['role_key'] }}-{{ $user['id'] }}"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Email Login</label>
+                        <input id="account-email-{{ $user['role_key'] }}-{{ $user['id'] }}" name="email" type="email"
+                            value="{{ $accountEditWasSubmitted ? old('email') : $user['email'] }}" required
+                            class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                    </div>
+
+                    @if (in_array($user['role_key'], ['wali_kelas', 'siswa'], true))
+                        <div>
+                            <label for="account-class-{{ $user['role_key'] }}-{{ $user['id'] }}"
+                                class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">
+                                {{ $user['role_key'] === 'wali_kelas' ? 'Kelas yang diwalikelasi' : 'Kelas siswa' }}
+                            </label>
+                            <input id="account-class-{{ $user['role_key'] }}-{{ $user['id'] }}" name="kelas"
+                                value="{{ $accountEditWasSubmitted ? old('kelas') : $user['class'] }}" required
+                                class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                        </div>
+                    @endif
+
+                    @if ($user['role_key'] === 'guru_bp')
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="account-grade-{{ $user['id'] }}"
+                                    class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Tingkat Guru BP</label>
+                                <select id="account-grade-{{ $user['id'] }}" name="tingkat" required
+                                    class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                                    <option value="">Pilih tingkat</option>
+                                    @foreach (['10', '11', '12'] as $tingkat)
+                                        <option value="{{ $tingkat }}" @selected((string) ($accountEditWasSubmitted ? old('tingkat') : $user['tingkat']) === $tingkat)>
+                                            Tingkat {{ $tingkat }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label for="account-wa-{{ $user['id'] }}"
+                                    class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">WhatsApp Guru BP</label>
+                                <input id="account-wa-{{ $user['id'] }}" name="no_wa" type="tel"
+                                    value="{{ $accountEditWasSubmitted ? old('no_wa') : $user['no_wa'] }}" required
+                                    class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                            </div>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label for="account-password-{{ $user['role_key'] }}-{{ $user['id'] }}"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Password Baru (Opsional)</label>
+                        <input id="account-password-{{ $user['role_key'] }}-{{ $user['id'] }}" name="password"
+                            type="password" minlength="8" autocomplete="new-password"
+                            placeholder="Kosongkan jika tidak ingin mengubah"
+                            class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 border-t border-gray-200 pt-4">
+                        <button type="button" data-close-modal="{{ $modalAccountId }}"
+                            class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="rounded-xl bg-[#FFD600] px-4 py-2 text-xs font-bold text-[#111111] hover:bg-amber-400 transition shadow-sm">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
 
     @include('components.login-success-popup')
 
@@ -492,6 +651,37 @@
 
         roleSelect.addEventListener('change', updateClassField);
         updateClassField();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-open-modal'));
+                    if (modal) {
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById(btn.getAttribute('data-close-modal'));
+                    if (modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[role="dialog"]').forEach((modal) => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }
+                });
+            });
+        });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>

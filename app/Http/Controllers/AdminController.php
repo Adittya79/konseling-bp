@@ -3,19 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\BookMandiri;
+use App\Models\CatatanKonseling;
+use App\Models\DaftarSiswaWalas;
 use App\Models\GuruBp;
 use App\Models\JadwalKonseling;
 use App\Models\RoleAccount;
+use App\Models\RujukanWalas;
 use App\Models\siswa;
 use App\Models\User;
 use App\Models\Walas;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -32,29 +37,57 @@ class AdminController extends Controller
         $users = collect();
 
         foreach ($adminList as $admin) {
-            $users->push($this->userRow($admin->name, $admin->email, 'Admin', null, $admin->created_at));
+            $users->push($this->userRow(
+                $admin->id,
+                'admin',
+                $admin->name,
+                $admin->email,
+                'Admin',
+                null,
+                null,
+                null,
+                $admin->created_at
+            ));
         }
 
         foreach ($guruBpList as $guruBp) {
-            $users->push($this->userRow($guruBp->nama_lengkap, $guruBp->email, 'Guru BP', null, $guruBp->created_at));
+            $users->push($this->userRow(
+                $guruBp->id,
+                'guru_bp',
+                $guruBp->nama_lengkap,
+                $guruBp->email,
+                'Guru BP',
+                null,
+                $guruBp->tingkat,
+                $guruBp->no_wa,
+                $guruBp->created_at
+            ));
         }
 
         foreach ($walasList as $wali) {
             $users->push($this->userRow(
+                $wali->id,
+                'wali_kelas',
                 $wali->nama_lengkap,
                 $wali->email,
                 'Wali Kelas',
                 $wali->kelas_yang_diwalikelasi,
+                null,
+                null,
                 $wali->created_at
             ));
         }
 
         foreach ($siswaList as $student) {
             $users->push($this->userRow(
+                $student->id,
+                'siswa',
                 $student->nama_lengkap,
                 $student->email,
                 'Siswa',
                 $student->{'Asal Kelas'},
+                null,
+                null,
                 $student->created_at
             ));
         }
@@ -71,7 +104,13 @@ class AdminController extends Controller
 
         if ($userSearch !== '') {
             $users = $users->filter(fn (array $user): bool => stripos(
-                implode(' ', array_filter([$user['name'], $user['email'], $user['role'], $user['class']])),
+                implode(' ', array_filter([
+                    $user['name'],
+                    $user['email'],
+                    $user['role'],
+                    $user['class'],
+                    $user['tingkat'],
+                ])),
                 $userSearch
             ) !== false)->values();
         }
@@ -241,18 +280,172 @@ class AdminController extends Controller
         return back()->with('success', 'Tingkat dan nomor WhatsApp Guru BP berhasil diperbarui.');
     }
 
-    /**
-     * @return array{name: string, email: string, role: string, class: ?string, created_at: mixed}
-     */
-    private function userRow(string $name, string $email, string $role, ?string $class, mixed $createdAt): array
+    public function updateUser(Request $request, string $role, int $id): RedirectResponse
     {
+        abort_unless(array_key_exists($role, RoleAccount::ROLE_TABLES), 404);
+
+        $account = $this->findAccount($role, $id);
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
+        ]);
+
+        $validated = $request->validate([
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'lowercase',
+                Rule::unique(RoleAccount::resolveTable($role), 'email')->ignore($account->getKey()),
+                function (string $attribute, string $value, \Closure $fail) use ($role): void {
+                    foreach (array_keys(RoleAccount::ROLE_TABLES) as $otherRole) {
+                        if ($otherRole !== $role
+                            && DB::table(RoleAccount::resolveTable($otherRole))->where('email', $value)->exists()) {
+                            $fail('Email sudah digunakan oleh akun lain.');
+
+                            return;
+                        }
+                    }
+                },
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'max:255'],
+            'kelas' => [
+                Rule::requiredIf(in_array($role, ['wali_kelas', 'siswa'], true)),
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'tingkat' => [
+                Rule::requiredIf($role === 'guru_bp'),
+                'nullable',
+                Rule::in(['10', '11', '12']),
+            ],
+            'no_wa' => [
+                Rule::requiredIf($role === 'guru_bp'),
+                'nullable',
+                'string',
+                'max:50',
+                'regex:/^[0-9+(). -]+$/',
+                'regex:/\d/',
+            ],
+        ]);
+
+        $attributes = match ($role) {
+            'admin' => [
+                'name' => $validated['nama_lengkap'],
+                'email' => $validated['email'],
+            ],
+            'guru_bp' => [
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'email' => $validated['email'],
+                'tingkat' => $validated['tingkat'],
+                'no_wa' => $validated['no_wa'],
+            ],
+            'wali_kelas' => [
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'email' => $validated['email'],
+                'kelas_yang_diwalikelasi' => $validated['kelas'],
+            ],
+            'siswa' => [
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'email' => $validated['email'],
+                'Asal Kelas' => $validated['kelas'],
+            ],
+        };
+
+        if (! empty($validated['password'])) {
+            $attributes['password'] = Hash::make($validated['password']);
+        }
+
+        $account->forceFill($attributes)->save();
+
+        return back()->with('success', 'Akun '.$this->roleLabel($role).' berhasil diperbarui.');
+    }
+
+    public function destroyUser(string $role, int $id): RedirectResponse
+    {
+        abort_unless(array_key_exists($role, RoleAccount::ROLE_TABLES), 404);
+
+        DB::transaction(function () use ($role, $id): void {
+            $account = $this->findAccount($role, $id, true);
+            if ($role === 'admin' && $id === (int) auth()->user()->getKey()) {
+                throw ValidationException::withMessages([
+                    'account' => 'Akun admin yang sedang digunakan tidak dapat dihapus.',
+                ]);
+            }
+
+            $hasHistory = match ($role) {
+                'guru_bp' => JadwalKonseling::where('id_guru_bp', $id)->exists()
+                    || CatatanKonseling::where('id_guru_bp', $id)->exists(),
+                'wali_kelas' => DaftarSiswaWalas::where('id_walas', $id)->exists()
+                    || RujukanWalas::where('id_walas', $id)->exists(),
+                'siswa' => BookMandiri::where('id_siswa', $id)->exists()
+                    || CatatanKonseling::where('id_siswa', $id)->exists(),
+                default => false,
+            };
+
+            if ($hasHistory) {
+                throw ValidationException::withMessages([
+                    'account' => 'Akun tidak dapat dihapus karena sudah memiliki data atau riwayat terkait.',
+                ]);
+            }
+
+            $account->delete();
+        });
+
+        return back()->with('success', 'Akun '.$this->roleLabel($role).' berhasil dihapus.');
+    }
+
+    /**
+     * @return array{id: int, role_key: string, name: string, email: string, role: string, class: ?string, tingkat: ?string, no_wa: ?string, created_at: mixed}
+     */
+    private function userRow(
+        int $id,
+        string $roleKey,
+        string $name,
+        string $email,
+        string $role,
+        ?string $class,
+        ?string $tingkat,
+        ?string $whatsapp,
+        mixed $createdAt
+    ): array {
         return [
+            'id' => $id,
+            'role_key' => $roleKey,
             'name' => $name,
             'email' => $email,
             'role' => $role,
             'class' => $class,
+            'tingkat' => $tingkat,
+            'no_wa' => $whatsapp,
             'created_at' => $createdAt,
         ];
+    }
+
+    private function findAccount(string $role, int $id, bool $forUpdate = false): Model
+    {
+        $query = match ($role) {
+            'admin' => User::where('role', 'admin'),
+            'guru_bp' => GuruBp::query(),
+            'wali_kelas' => Walas::query(),
+            'siswa' => siswa::query(),
+        };
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+
+        return $query->findOrFail($id);
+    }
+
+    private function roleLabel(string $role): string
+    {
+        return match ($role) {
+            'admin' => 'Admin',
+            'guru_bp' => 'Guru BP',
+            'wali_kelas' => 'Wali Kelas',
+            'siswa' => 'Siswa',
+        };
     }
 
     /**

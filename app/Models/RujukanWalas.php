@@ -13,10 +13,13 @@ class RujukanWalas extends Model
         parent::__construct($attributes);
         $this->setTable(RoleAccount::resolveTableName($this->table));
     }
+
     protected $fillable = [
         'id_walas',
         'id_daftar_siswa_walas',
         'no_wa',
+        'no_hp_siswa',
+        'no_hp_orang_tua',
         'alasan',
         'status',
         'nama_walas_pengirim',

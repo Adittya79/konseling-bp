@@ -72,6 +72,8 @@ class GuruBpController extends Controller
                 'nama' => $item->siswa->nama_lengkap ?? 'Siswa Tidak Ditemukan',
                 'kelas' => $item->siswa->{'Asal Kelas'} ?? '-',
                 'no_wa' => $item->no_wa ?: ($item->siswa->no_wa ?? null),
+                'no_hp_siswa' => $item->no_wa ?: ($item->siswa->no_wa ?? null),
+                'no_hp_orang_tua' => null,
                 'sumber' => $item->kategori ?: 'Pengajuan Mandiri',
                 'alasan' => $item->alasan,
                 'waktu' => $item->created_at,
@@ -93,7 +95,14 @@ class GuruBpController extends Controller
                 'nama' => $item->daftarSiswaWalas?->nama_siswa ?? 'Siswa Tidak Ditemukan',
                 'kelas' => $item->daftarSiswaWalas?->kelas ?? '-',
                 'no_wa' => $item->no_wa
-                    ?: $item->daftarSiswaWalas?->no_hp,
+                    ?: $item->no_hp_siswa
+                    ?: $item->no_hp_orang_tua
+                    ?: $item->daftarSiswaWalas?->no_hp_siswa
+                    ?: $item->daftarSiswaWalas?->no_hp_orang_tua,
+                'no_hp_siswa' => $item->no_hp_siswa
+                    ?: $item->daftarSiswaWalas?->no_hp_siswa,
+                'no_hp_orang_tua' => $item->no_hp_orang_tua
+                    ?: $item->daftarSiswaWalas?->no_hp_orang_tua,
                 'sumber' => 'Rujukan Walas',
                 'pengirim' => $item->nama_walas_pengirim,
                 'pengirim_kelas' => $item->kelas_walas_pengirim,
@@ -110,7 +119,8 @@ class GuruBpController extends Controller
 
         $inboxlist = $booking->concat($rujukan)->sortByDesc('waktu')->values();
         $inboxlist = $inboxlist->map(function (array $item): array {
-            $item['wa_url'] = $this->whatsappUrl($item['no_wa']);
+            $item['wa_siswa_url'] = $this->whatsappUrl($item['no_hp_siswa']);
+            $item['wa_orang_tua_url'] = $this->whatsappUrl($item['no_hp_orang_tua']);
             $item['status'] = match (true) {
                 $item['status'] === 'approved' && $item['jadwal'] !== null => 'Jadwal Disetujui',
                 $item['status'] === 'approved' => 'Diterima - Belum Dijadwalkan',
@@ -130,6 +140,8 @@ class GuruBpController extends Controller
                 $item['nama'],
                 $item['kelas'],
                 $item['no_wa'],
+                $item['no_hp_siswa'],
+                $item['no_hp_orang_tua'],
                 $item['sumber'],
                 $item['alasan'],
                 $item['status'],
