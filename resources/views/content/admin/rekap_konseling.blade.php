@@ -93,7 +93,7 @@
                 </p>
             </div>
             <a href="{{ route('admin.dashboard') }}"
-                class="rounded-xl bg-[#FFD600] px-4 py-2 text-sm font-bold text-[#111111] hover:bg-amber-400 transition">
+                class="rounded-xl bg-[#FFD600] px-4 py-2 text-sm font-bold text-[#111111] transition hover:bg-amber-400">
                 Kembali ke Dashboard
             </a>
         </header>
@@ -107,16 +107,16 @@
                     <p class="mt-0.5 text-xs text-gray-500">Filter laporan berdasarkan periode dan tanggal acuan.</p>
                 </div>
                 <span
-                    class="inline-flex items-center self-start sm:self-auto rounded-full bg-amber-100 border border-[#FFD600] px-3.5 py-1 text-xs font-bold text-[#111111]">
+                    class="inline-flex items-center self-start rounded-full border border-[#FFD600] bg-amber-100 px-3.5 py-1 text-xs font-bold text-[#111111] sm:self-auto">
                     Total Sesi Selesai: {{ $totalCompletedSessions }}
                 </span>
             </div>
 
-            <!-- Panel Filter Terpisah & Lebih Jelas -->
+            <!-- Panel Filter & Ekspor -->
             <div class="border-b border-gray-200 bg-[#F9FAFB] px-6 py-4">
                 <form method="GET" action="{{ route('admin.rekap_konseling') }}"
                     class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-5">
                         <label for="report_period"
                             class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#111111]">
                             <svg class="h-3.5 w-3.5 text-gray-500" fill="none" stroke="currentColor"
@@ -127,7 +127,7 @@
                             Periode Laporan
                         </label>
                         <select id="report_period" name="report_period"
-                            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                             <option value="all" @selected($reportPeriod === 'all')>Semua periode</option>
                             <option value="week" @selected($reportPeriod === 'week')>Mingguan (Senin - Minggu)</option>
                             <option value="month" @selected($reportPeriod === 'month')>Bulanan</option>
@@ -146,40 +146,52 @@
                             Tanggal Acuan
                         </label>
                         <input id="report_date" type="date" name="report_date" value="{{ $reportDate }}"
-                            class="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
+                    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-3">
                         <button type="submit"
-                            class="inline-flex items-center justify-center rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs hover:bg-[#222222] transition">
+                            class="inline-flex flex-1 items-center justify-center rounded-xl bg-[#111111] px-4 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs transition hover:bg-[#222222]">
                             Terapkan Filter
                         </button>
                         @if ($reportPeriod !== 'all')
                             <a href="{{ route('admin.rekap_konseling') }}"
-                                class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
+                                class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100">
                                 Reset
                             </a>
                         @endif
+                    </div>
+                </form>
+
+                <!-- Baris Ekspor Massal Terpisah agar Rapi -->
+                <div
+                    class="mt-4 flex flex-col gap-3 border-t border-gray-200 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">Ekspor Laporan:</span>
                         <a href="{{ route('admin.rekap_konseling.export', ['report_period' => $reportPeriod, 'report_date' => $reportDate]) }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-green-700 bg-green-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-800 transition">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 3v12m0 0 4-4m-4 4-4-4m-3 7h14" />
                             </svg>
-                            Ekspor Semua CSV
+                            Semua CSV
                         </a>
                         <a href="{{ route('admin.rekap_konseling.export.pdf', ['report_period' => $reportPeriod, 'report_date' => $reportDate]) }}"
                             target="_blank" rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-700 bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 transition">
-                            Ekspor Semua PDF
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-2 0H8v4h8v-4z" />
+                            </svg>
+                            Semua PDF
                         </a>
                     </div>
-                </form>
-                <p class="mt-2.5 text-xs text-gray-500">
-                    Ekspor mencakup semua sesi pada periode terpilih (bukan hanya halaman saat ini). Untuk PDF, pilih
-                    “Save as PDF” pada dialog cetak. Mingguan dihitung Senin sampai Minggu.
-                </p>
+                    <p class="text-[11px] text-gray-500">
+                        Mencakup seluruh data pada periode terpilih • Pilih “Save as PDF” pada dialog cetak.
+                    </p>
+                </div>
             </div>
 
             <div class="p-6">
@@ -211,8 +223,7 @@
                                 <th scope="col" class="px-4 py-3.5 font-semibold">Siswa & Kelas</th>
                                 <th scope="col" class="px-4 py-3.5 font-semibold">Sumber</th>
                                 <th scope="col" class="px-4 py-3.5 font-semibold">Ringkasan Catatan</th>
-                                <th scope="col" class="px-4 py-3.5 text-center font-semibold">Detail</th>
-                                <th scope="col" class="px-4 py-3.5 text-center font-semibold">Ekspor</th>
+                                <th scope="col" class="px-4 py-3.5 text-center font-semibold">Aksi & Ekspor</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -221,7 +232,7 @@
                                     $student = $session->booking?->siswa;
                                     $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
                                 @endphp
-                                <tr class="align-middle hover:bg-amber-50/40 transition">
+                                <tr class="align-middle transition hover:bg-amber-50/40">
                                     <td class="whitespace-nowrap px-4 py-3.5 font-medium text-[#111111]">
                                         {{ \Illuminate\Support\Carbon::parse($session->selesai_pada)->format('d-m-Y H:i') }}
                                     </td>
@@ -243,43 +254,44 @@
                                     </td>
                                     <td class="px-4 py-3.5">
                                         <span
-                                            class="inline-flex items-center rounded-full bg-amber-100 border border-[#FFD600] px-2.5 py-0.5 text-xs font-semibold text-[#111111]">
+                                            class="inline-flex items-center rounded-full border border-[#FFD600] bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#111111]">
                                             {{ $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas' }}
                                         </span>
                                     </td>
                                     <td class="max-w-xs px-4 py-3.5 text-gray-700">
-                                        {{ \Illuminate\Support\Str::limit($session->catatanKonseling?->catatan ?? 'Catatan belum dibuat', 90) }}
+                                        {{ \Illuminate\Support\Str::limit($session->catatanKonseling?->catatan ?? 'Catatan belum dibuat', 80) }}
                                     </td>
-                                    <td class="px-4 py-3.5 text-center">
-                                        <button type="button" data-open-modal="modal-detail-rekap-{{ $session->id }}"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-gray-100 transition">
-                                            <svg class="h-3.5 w-3.5 text-gray-600" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                            </svg>
-                                            Lihat Detail
-                                        </button>
-                                    </td>
-                                    <td class="px-4 py-3.5">
-                                        <div class="flex flex-col items-start gap-2">
+                                    <td class="whitespace-nowrap px-4 py-3.5">
+                                        <div class="flex items-center justify-center gap-1.5">
+                                            <button type="button" data-open-modal="modal-detail-rekap-{{ $session->id }}"
+                                                class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:bg-gray-100"
+                                                title="Lihat detail sesi">
+                                                <svg class="h-3.5 w-3.5 text-gray-600" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                                Detail
+                                            </button>
                                             <a href="{{ route('admin.rekap_konseling.export.single.csv', $session->id) }}"
-                                                class="font-semibold text-green-700 hover:underline">
-                                                CSV sesi ini
+                                                class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
+                                                title="Ekspor CSV sesi ini">
+                                                CSV
                                             </a>
                                             <a href="{{ route('admin.rekap_konseling.export.single.pdf', $session->id) }}"
                                                 target="_blank" rel="noopener noreferrer"
-                                                class="font-semibold text-red-700 hover:underline">
-                                                PDF sesi ini
+                                                class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100"
+                                                title="Cetak / Ekspor PDF sesi ini">
+                                                PDF
                                             </a>
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
                                         Belum ada sesi konseling selesai pada periode ini.
                                     </td>
                                 </tr>
@@ -312,7 +324,7 @@
                         </p>
                     </div>
                     <button type="button" data-close-modal="modal-detail-rekap-{{ $session->id }}"
-                        class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
+                        class="rounded-lg p-1.5 text-neutral-400 transition hover:bg-[#1C1C1F] hover:text-white"
                         aria-label="Tutup modal detail rekap">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -321,8 +333,8 @@
                     </button>
                 </div>
 
-                <div class="max-h-[75vh] overflow-y-auto space-y-4 p-6 text-sm text-gray-700">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+                <div class="max-h-[75vh] space-y-4 overflow-y-auto p-6 text-sm text-gray-700">
+                    <div class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                         <div class="rounded-xl border border-gray-200 p-3">
                             <span class="block text-gray-500">Waktu Sesi</span>
                             <span class="mt-0.5 block font-semibold text-[#111111]">
@@ -404,9 +416,20 @@
                         </div>
                     @endif
 
-                    <div class="flex items-center justify-end border-t border-gray-200 pt-4">
+                    <div class="flex items-center justify-between border-t border-gray-200 pt-4">
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.rekap_konseling.export.single.csv', $session->id) }}"
+                                class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100">
+                                Ekspor CSV
+                            </a>
+                            <a href="{{ route('admin.rekap_konseling.export.single.pdf', $session->id) }}" target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100">
+                                Cetak PDF
+                            </a>
+                        </div>
                         <button type="button" data-close-modal="modal-detail-rekap-{{ $session->id }}"
-                            class="rounded-xl bg-[#111111] px-4 py-2 text-xs font-bold text-white hover:bg-[#222222] transition">
+                            class="rounded-xl bg-[#111111] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#222222]">
                             Tutup
                         </button>
                     </div>
