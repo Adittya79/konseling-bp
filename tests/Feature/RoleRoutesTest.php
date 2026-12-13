@@ -519,6 +519,19 @@ class RoleRoutesTest extends TestCase
             ->assertSee('Period report note 1')
             ->assertSee('window.print()', false);
 
+        $firstNote = CatatanKonseling::where('id_guru_bp', $teacher->id)->firstOrFail();
+        $singleCsvResponse = $this->get(route('rekap_konseling.export.single.csv', $firstNote->id))
+            ->assertOk();
+        $singleCsv = $singleCsvResponse->streamedContent();
+        $this->assertStringContainsString('Period report note 1', $singleCsv);
+        $this->assertStringNotContainsString('Period report note 2', $singleCsv);
+
+        $this->get(route('rekap_konseling.export.single.pdf', $firstNote->id))
+            ->assertOk()
+            ->assertViewHas('rekaplist', fn ($notes): bool => $notes->count() === 1)
+            ->assertSee('Detail Catatan Konseling')
+            ->assertSee('Period report note 1');
+
         $otherTeacher = GuruBp::create([
             'nama_lengkap' => 'Other Period Teacher',
             'email' => 'other-period-teacher@example.com',
@@ -530,6 +543,8 @@ class RoleRoutesTest extends TestCase
             ->assertOk()
             ->streamedContent();
         $this->assertStringNotContainsString('Period report note 1', $otherCsv);
+        $this->get(route('rekap_konseling.export.single.csv', $firstNote->id))->assertNotFound();
+        $this->get(route('rekap_konseling.export.single.pdf', $firstNote->id))->assertNotFound();
     }
 
     public function test_guru_bp_can_add_documentation_without_a_scheduled_session(): void

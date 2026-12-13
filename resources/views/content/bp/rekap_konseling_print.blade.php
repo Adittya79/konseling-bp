@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Konseling - {{ $guruBp->nama_lengkap }}</title>
+    <title>{{ $reportTitle ?? 'Rekap Hasil Konseling' }} - {{ $guruBp->nama_lengkap }}</title>
     <style>
         @page {
             size: A4 landscape;
@@ -98,7 +98,7 @@
 <body>
     <header class="header">
         <div>
-            <h1>Rekap Hasil Konseling</h1>
+            <h1>{{ $reportTitle ?? 'Rekap Hasil Konseling' }}</h1>
             <p>Guru BP: {{ $guruBp->nama_lengkap }} — Tingkat {{ $guruBp->tingkat ?? '-' }}</p>
             <p>Periode: {{ ['all' => 'Semua periode', 'week' => 'Mingguan', 'month' => 'Bulanan', 'year' => 'Tahunan'][$period] }}
                 (tanggal acuan {{ $periodDate }})</p>

@@ -25,6 +25,10 @@ Route::middleware(['auth', 'role:guru_bp'])->group(function () {
         ->name('rekap_konseling.export.csv');
     Route::get('/rekap/export/pdf', [GuruBpController::class, 'exportRekapPdf'])
         ->name('rekap_konseling.export.pdf');
+    Route::get('/rekap/{id}/export/csv', [GuruBpController::class, 'exportSingleRekapCsv'])
+        ->name('rekap_konseling.export.single.csv');
+    Route::get('/rekap/{id}/export/pdf', [GuruBpController::class, 'exportSingleRekapPdf'])
+        ->name('rekap_konseling.export.single.pdf');
     Route::get('/catatan', [GuruBpController::class, 'catatan'])->name('catatan_konseling');
     Route::post('/catatan-konseling', [GuruBpController::class, 'store'])->name('store_catatan_konseling');
     Route::patch('/bookings/{id}/status', [GuruBpController::class, 'updateStatusBook'])->name('update_status_book');
@@ -57,6 +61,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/rekap-konseling', [AdminController::class, 'report'])->name('rekap_konseling');
     Route::get('/rekap-konseling/export', [AdminController::class, 'exportReport'])
         ->name('rekap_konseling.export');
+    Route::get('/rekap-konseling/export/pdf', [AdminController::class, 'exportReportPdf'])
+        ->name('rekap_konseling.export.pdf');
+    Route::get('/rekap-konseling/{id}/export/csv', [AdminController::class, 'exportSingleReportCsv'])
+        ->name('rekap_konseling.export.single.csv');
+    Route::get('/rekap-konseling/{id}/export/pdf', [AdminController::class, 'exportSingleReportPdf'])
+        ->name('rekap_konseling.export.single.pdf');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::patch('/users/{role}/{id}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::delete('/users/{role}/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');

@@ -167,13 +167,18 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 3v12m0 0 4-4m-4 4-4-4m-3 7h14" />
                             </svg>
-                            Ekspor CSV
+                            Ekspor Semua CSV
+                        </a>
+                        <a href="{{ route('admin.rekap_konseling.export.pdf', ['report_period' => $reportPeriod, 'report_date' => $reportDate]) }}"
+                            target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-700 bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800 transition">
+                            Ekspor Semua PDF
                         </a>
                     </div>
                 </form>
                 <p class="mt-2.5 text-xs text-gray-500">
-                    Ekspor mengunduh semua sesi pada periode terpilih (tidak hanya halaman saat ini) dalam format CSV
-                    yang dapat dibuka di Excel. Mingguan dihitung Senin sampai Minggu; tanggal acuan menentukan periode.
+                    Ekspor mencakup semua sesi pada periode terpilih (bukan hanya halaman saat ini). Untuk PDF, pilih
+                    “Save as PDF” pada dialog cetak. Mingguan dihitung Senin sampai Minggu.
                 </p>
             </div>
 
@@ -207,6 +212,7 @@
                                 <th scope="col" class="px-4 py-3.5 font-semibold">Sumber</th>
                                 <th scope="col" class="px-4 py-3.5 font-semibold">Ringkasan Catatan</th>
                                 <th scope="col" class="px-4 py-3.5 text-center font-semibold">Detail</th>
+                                <th scope="col" class="px-4 py-3.5 text-center font-semibold">Ekspor</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -257,10 +263,23 @@
                                             Lihat Detail
                                         </button>
                                     </td>
+                                    <td class="px-4 py-3.5">
+                                        <div class="flex flex-col items-start gap-2">
+                                            <a href="{{ route('admin.rekap_konseling.export.single.csv', $session->id) }}"
+                                                class="font-semibold text-green-700 hover:underline">
+                                                CSV sesi ini
+                                            </a>
+                                            <a href="{{ route('admin.rekap_konseling.export.single.pdf', $session->id) }}"
+                                                target="_blank" rel="noopener noreferrer"
+                                                class="font-semibold text-red-700 hover:underline">
+                                                PDF sesi ini
+                                            </a>
+                                        </div>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                                    <td colspan="7" class="px-4 py-8 text-center text-gray-500">
                                         Belum ada sesi konseling selesai pada periode ini.
                                     </td>
                                 </tr>

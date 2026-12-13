@@ -172,9 +172,55 @@ class AdminController extends Controller
     public function exportReport(Request $request): StreamedResponse
     {
         [$reportPeriod, $reportDate] = $this->validatedReportFilters($request);
-        $filename = 'rekap-konseling-'.$reportPeriod.'-'.$reportDate.'.csv';
 
-        return response()->streamDownload(function () use ($reportPeriod, $reportDate): void {
+        return $this->streamReportCsv(
+            $this->completedSessionsQuery($reportPeriod, $reportDate),
+            'rekap-konseling-'.$reportPeriod.'-'.$reportDate.'.csv'
+        );
+    }
+
+    public function exportReportPdf(Request $request): View
+    {
+        [$reportPeriod, $reportDate] = $this->validatedReportFilters($request);
+        $completedSessions = $this->completedSessionsQuery($reportPeriod, $reportDate)
+            ->latest('selesai_pada')
+            ->get();
+
+        return view('content.admin.rekap_konseling_print', [
+            'completedSessions' => $completedSessions,
+            'reportPeriod' => $reportPeriod,
+            'reportDate' => $reportDate,
+            'reportTitle' => 'Rekap Sesi Konseling Guru BP',
+        ]);
+    }
+
+    public function exportSingleReportCsv(int $id): StreamedResponse
+    {
+        $session = $this->completedSessionsQuery('all', now()->toDateString())
+            ->findOrFail($id);
+
+        return $this->streamReportCsv(
+            $this->completedSessionsQuery('all', now()->toDateString())->whereKey($id),
+            'rekap-konseling-sesi-'.$session->id.'.csv'
+        );
+    }
+
+    public function exportSingleReportPdf(int $id): View
+    {
+        $session = $this->completedSessionsQuery('all', now()->toDateString())
+            ->findOrFail($id);
+
+        return view('content.admin.rekap_konseling_print', [
+            'completedSessions' => collect([$session]),
+            'reportPeriod' => 'all',
+            'reportDate' => now()->toDateString(),
+            'reportTitle' => 'Detail Sesi Konseling #'.$session->id,
+        ]);
+    }
+
+    private function streamReportCsv(Builder $query, string $filename): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($query): void {
             $output = fopen('php://output', 'wb');
             if ($output === false) {
                 throw new \RuntimeException('Tidak dapat membuka aliran untuk ekspor rekap konseling.');
@@ -184,18 +230,7 @@ class AdminController extends Controller
                 throw new \RuntimeException('Gagal menulis penanda UTF-8 pada ekspor rekap konseling.');
             }
 
-            $writeRow = static function (mixed $handle, array $row): void {
-                $safeRow = array_map(
-                    fn (mixed $value): string => self::spreadsheetSafeValue($value),
-                    $row
-                );
-
-                if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
-                    throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
-                }
-            };
-
-            $writeRow($output, [
+            $this->writeCsvRow($output, [
                 'Waktu selesai',
                 'Guru BP',
                 'Tingkat Guru BP',
@@ -211,41 +246,56 @@ class AdminController extends Controller
                 'Tindak lanjut',
             ]);
 
-            $this->completedSessionsQuery($reportPeriod, $reportDate)
-                ->orderBy('selesai_pada')
-                ->chunkById(200, function (Collection $sessions) use ($output, $writeRow): void {
-                    foreach ($sessions as $session) {
-                        $student = $session->booking?->siswa;
-                        $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
-                        $referral = $session->rujukanWalas;
-                        $note = $session->catatanKonseling;
-
-                        $writeRow($output, [
-                            $session->selesai_pada
-                                ? Carbon::parse($session->selesai_pada)->format('Y-m-d H:i:s')
-                                : '',
-                            $session->guruBp?->nama_lengkap ?? '',
-                            $session->guruBp?->tingkat ?? '',
-                            $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? '',
-                            $student?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
-                            $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas',
-                            $session->jadwal_konseling
-                                ? Carbon::parse($session->jadwal_konseling)->format('Y-m-d H:i:s')
-                                : '',
-                            $session->booking?->alasan ?? $referral?->alasan ?? '',
-                            $referral?->no_hp_siswa ?? $rosterStudent?->no_hp_siswa ?? $student?->no_wa ?? '',
-                            $referral?->no_hp_orang_tua ?? $rosterStudent?->no_hp_orang_tua ?? '',
-                            $note?->catatan ?? '',
-                            $note?->tingkat_masalah ?? '',
-                            $note?->tindak_lanjut ?? '',
-                        ]);
-                    }
-                }, 'id');
+            $query->chunkById(200, function (Collection $sessions) use ($output): void {
+                foreach ($sessions as $session) {
+                    $this->writeCsvRow($output, $this->reportCsvRow($session));
+                }
+            }, 'id');
 
             fclose($output);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    private function reportCsvRow(JadwalKonseling $session): array
+    {
+        $student = $session->booking?->siswa;
+        $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
+        $referral = $session->rujukanWalas;
+        $note = $session->catatanKonseling;
+
+        return [
+            $session->selesai_pada
+                ? Carbon::parse($session->selesai_pada)->format('Y-m-d H:i:s')
+                : '',
+            $session->guruBp?->nama_lengkap ?? '',
+            $session->guruBp?->tingkat ?? '',
+            $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? '',
+            $student?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
+            $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas',
+            $session->jadwal_konseling
+                ? Carbon::parse($session->jadwal_konseling)->format('Y-m-d H:i:s')
+                : '',
+            $session->booking?->alasan ?? $referral?->alasan ?? '',
+            $referral?->no_hp_siswa ?? $rosterStudent?->no_hp_siswa ?? $student?->no_wa ?? '',
+            $referral?->no_hp_orang_tua ?? $rosterStudent?->no_hp_orang_tua ?? '',
+            $note?->catatan ?? '',
+            $note?->tingkat_masalah ?? '',
+            $note?->tindak_lanjut ?? '',
+        ];
+    }
+
+    private function writeCsvRow(mixed $handle, array $row): void
+    {
+        $safeRow = array_map(
+            fn (mixed $value): string => self::spreadsheetSafeValue($value),
+            $row
+        );
+
+        if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
+            throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
+        }
     }
 
     public function storeUser(Request $request): RedirectResponse

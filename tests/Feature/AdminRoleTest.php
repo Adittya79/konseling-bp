@@ -235,6 +235,29 @@ class AdminRoleTest extends TestCase
         $this->assertStringContainsString('Report Student 1', $csv);
         $this->assertStringNotContainsString('Report Student 3', $csv);
         $this->assertStringContainsString('Waktu selesai', $csv);
+
+        $this->get(route('admin.rekap_konseling.export.pdf', [
+            'report_period' => 'week',
+            'report_date' => '2026-12-07',
+        ]))
+            ->assertOk()
+            ->assertViewHas('completedSessions', fn ($sessions): bool => $sessions->count() === 1)
+            ->assertSee('Detail lengkap catatan sesi')
+            ->assertSee('window.print()', false);
+
+        $firstSession = JadwalKonseling::where('selesai_pada', '2026-12-09 10:00:00')->firstOrFail();
+        $singleCsvResponse = $this->get(route('admin.rekap_konseling.export.single.csv', $firstSession->id))
+            ->assertOk();
+        $singleCsv = $singleCsvResponse->streamedContent();
+        $this->assertStringContainsString('Detail lengkap catatan sesi', $singleCsv);
+        $this->assertStringNotContainsString('Report Student 2', $singleCsv);
+
+        $this->get(route('admin.rekap_konseling.export.single.pdf', $firstSession->id))
+            ->assertOk()
+            ->assertViewHas('completedSessions', fn ($sessions): bool => $sessions->count() === 1)
+            ->assertSee('Detail lengkap catatan sesi');
+
+        $this->get(route('admin.rekap_konseling.export.single.csv', 999999))->assertNotFound();
     }
 
     public function test_non_admin_cannot_open_admin_dashboard_or_create_users(): void

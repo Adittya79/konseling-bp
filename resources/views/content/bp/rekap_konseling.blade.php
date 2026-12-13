@@ -218,6 +218,7 @@
                             <th scope="col" class="px-6 py-3 font-semibold">Tingkat Masalah</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Catatan & Tindak Lanjut</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Tanggal</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Ekspor</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -253,10 +254,23 @@
                                             ? \Illuminate\Support\Carbon::parse($rekap->jadwal->jadwal_konseling)->format('d-m-Y')
                                             : $rekap->created_at?->format('d-m-Y') ?? '-') }}
                                 </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col items-start gap-2">
+                                        <a href="{{ route('rekap_konseling.export.single.csv', $rekap->id) }}"
+                                            class="font-semibold text-green-700 hover:underline">
+                                            CSV catatan ini
+                                        </a>
+                                        <a href="{{ route('rekap_konseling.export.single.pdf', $rekap->id) }}"
+                                            target="_blank" rel="noopener noreferrer"
+                                            class="font-semibold text-red-700 hover:underline">
+                                            PDF catatan ini
+                                        </a>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-4 text-center text-gray-500">Tidak ada data rekap
+                                <td colspan="5" class="px-6 py-4 text-center text-gray-500">Tidak ada data rekap
                                     konseling.</td>
                             </tr>
                         @endforelse

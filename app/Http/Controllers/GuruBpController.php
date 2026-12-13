@@ -180,9 +180,44 @@ class GuruBpController extends Controller
     {
         $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
         [$search, $period, $periodDate] = $this->validatedRekapFilters($request);
-        $filename = 'rekap-konseling-guru-bp-'.$period.'-'.$periodDate.'.csv';
 
-        return response()->streamDownload(function () use ($guruBp, $search, $period, $periodDate): void {
+        return $this->streamRekapCsv(
+            $this->counselingNotesQuery($guruBp, $search, $period, $periodDate),
+            $guruBp,
+            'rekap-konseling-guru-bp-'.$period.'-'.$periodDate.'.csv'
+        );
+    }
+
+    public function exportSingleRekapCsv(int $id): StreamedResponse
+    {
+        $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
+        $note = $this->counselingNotesQuery($guruBp, '', 'all', now()->toDateString())->findOrFail($id);
+
+        return $this->streamRekapCsv(
+            $this->counselingNotesQuery($guruBp, '', 'all', now()->toDateString())->whereKey($id),
+            $guruBp,
+            'rekap-konseling-catatan-'.$note->id.'.csv'
+        );
+    }
+
+    public function exportSingleRekapPdf(int $id): View
+    {
+        $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
+        $note = $this->counselingNotesQuery($guruBp, '', 'all', now()->toDateString())->findOrFail($id);
+
+        return view('content.bp.rekap_konseling_print', [
+            'guruBp' => $guruBp,
+            'rekaplist' => collect([$note]),
+            'search' => '',
+            'period' => 'all',
+            'periodDate' => now()->toDateString(),
+            'reportTitle' => 'Detail Catatan Konseling #'.$note->id,
+        ]);
+    }
+
+    private function streamRekapCsv(Builder $query, GuruBp $guruBp, string $filename): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($guruBp, $query): void {
             $output = fopen('php://output', 'wb');
             if ($output === false) {
                 throw new \RuntimeException('Tidak dapat membuka aliran untuk ekspor rekap konseling.');
@@ -192,18 +227,7 @@ class GuruBpController extends Controller
                 throw new \RuntimeException('Gagal menulis penanda UTF-8 pada ekspor rekap konseling.');
             }
 
-            $writeRow = static function (mixed $handle, array $row): void {
-                $safeRow = array_map(
-                    fn (mixed $value): string => self::spreadsheetSafeValue($value),
-                    $row
-                );
-
-                if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
-                    throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
-                }
-            };
-
-            $writeRow($output, [
+            $this->writeRekapCsvRow($output, [
                 'Guru BP',
                 'Tingkat Guru BP',
                 'Nama siswa',
@@ -217,30 +241,11 @@ class GuruBpController extends Controller
                 'No. HP orang tua',
             ]);
 
-            $this->counselingNotesQuery($guruBp, $search, $period, $periodDate)
-                ->latest()
-                ->chunkById(200, function (EloquentCollection $notes) use ($guruBp, $output, $writeRow): void {
-                    foreach ($notes as $note) {
-                        $rosterStudent = $note->daftarSiswaWalas;
-                        $date = $note->jadwal?->selesai_pada
-                            ?? $note->jadwal?->jadwal_konseling
-                            ?? $note->created_at;
-
-                        $writeRow($output, [
-                            $guruBp->nama_lengkap,
-                            $guruBp->tingkat ?? '',
-                            $note->siswa?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan',
-                            $note->siswa?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
-                            $note->siswa ? 'Akun siswa' : ($rosterStudent ? 'Daftar siswa wali kelas' : ''),
-                            $date ? Carbon::parse($date)->format('Y-m-d H:i:s') : '',
-                            $note->tingkat_masalah ?? '',
-                            $note->catatan ?? '',
-                            $note->tindak_lanjut ?? '',
-                            $note->siswa?->no_wa ?? $rosterStudent?->no_hp_siswa ?? '',
-                            $rosterStudent?->no_hp_orang_tua ?? '',
-                        ]);
-                    }
-                }, 'id');
+            $query->chunkById(200, function (EloquentCollection $notes) use ($guruBp, $output): void {
+                foreach ($notes as $note) {
+                    $this->writeRekapCsvRow($output, $this->rekapCsvRow($guruBp, $note));
+                }
+            }, 'id');
 
             fclose($output);
         }, $filename, [
@@ -262,7 +267,41 @@ class GuruBpController extends Controller
             'search',
             'period',
             'periodDate'
-        ));
+        ) + ['reportTitle' => 'Rekap Hasil Konseling']);
+    }
+
+    private function rekapCsvRow(GuruBp $guruBp, CatatanKonseling $note): array
+    {
+        $rosterStudent = $note->daftarSiswaWalas;
+        $date = $note->jadwal?->selesai_pada
+            ?? $note->jadwal?->jadwal_konseling
+            ?? $note->created_at;
+
+        return [
+            $guruBp->nama_lengkap,
+            $guruBp->tingkat ?? '',
+            $note->siswa?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan',
+            $note->siswa?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
+            $note->siswa ? 'Akun siswa' : ($rosterStudent ? 'Daftar siswa wali kelas' : ''),
+            $date ? Carbon::parse($date)->format('Y-m-d H:i:s') : '',
+            $note->tingkat_masalah ?? '',
+            $note->catatan ?? '',
+            $note->tindak_lanjut ?? '',
+            $note->siswa?->no_wa ?? $rosterStudent?->no_hp_siswa ?? '',
+            $rosterStudent?->no_hp_orang_tua ?? '',
+        ];
+    }
+
+    private function writeRekapCsvRow(mixed $handle, array $row): void
+    {
+        $safeRow = array_map(
+            fn (mixed $value): string => self::spreadsheetSafeValue($value),
+            $row
+        );
+
+        if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
+            throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
+        }
     }
 
     public function catatan(): View
