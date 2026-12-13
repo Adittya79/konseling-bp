@@ -27,19 +27,34 @@ class SiswaController extends Controller
             ->latest()
             ->get();
         $riwayatkonseling->each(function (BookMandiri $booking) use ($guruBpList, $siswa): void {
-            $message = 'Halo, saya '.$siswa->nama_lengkap.' dari kelas '.$siswa->{'Asal Kelas'}
-                .'. Saya mengajukan sesi konseling #'.$booking->id.'. Jadwal yang saya usulkan: '
-                .($booking->jadwal?->jadwal_diajukan
-                    ? Carbon::parse($booking->jadwal->jadwal_diajukan)->format('d-m-Y H:i')
-                    : 'menunggu pengajuan jadwal');
             $chatTeachers = $booking->jadwal?->guruBp
                 ? collect([$booking->jadwal->guruBp])
                 : $guruBpList;
             $booking->setAttribute('guru_bp_whatsapp', $chatTeachers
-                ->map(fn (GuruBp $guruBp): array => [
-                    'nama' => $guruBp->nama_lengkap,
-                    'url' => $guruBp->whatsappUrl($message),
-                ])
+                ->map(function (GuruBp $guruBp) use ($booking, $siswa): array {
+                    $kategori = match ($booking->kategori) {
+                        'individu' => 'Konseling Individu',
+                        'kelompok' => 'Bimbingan Kelompok',
+                        'karir' => 'Konsultasi Karir / Studi',
+                        default => 'Sesi Konseling',
+                    };
+                    $jadwal = $booking->jadwal?->jadwal_diajukan
+                        ? Carbon::parse($booking->jadwal->jadwal_diajukan)->format('d-m-Y H:i')
+                        : 'menunggu pengajuan jadwal';
+                    $message = "Assalamu'alaikum Bapa/Ibu, ".$guruBp->nama_lengkap
+                        .'. Saya '.$siswa->nama_lengkap.' dari kelas '.$siswa->{'Asal Kelas'}
+                        .'. Saya baru saja mengajukan sesi konseling '.$kategori
+                        .' terkait '.$booking->alasan
+                        .' dengan usulan jadwal konseling '.$jadwal
+                        .'. Saat ini pengajuan saya belum ada yang mengonfirmasi.'
+                        .' Mohon bantuannya untuk dicek atau dikoordinasikan mengenai siapa Guru BP yang dapat mengambil sesi ini'
+                        .' agar jadwalnya bisa segera dipastikan. Terima kasih atas waktunya.';
+
+                    return [
+                        'nama' => $guruBp->nama_lengkap,
+                        'url' => $guruBp->whatsappUrl($message),
+                    ];
+                })
                 ->filter(fn (array $guruBp): bool => $guruBp['url'] !== null)
                 ->values());
         });

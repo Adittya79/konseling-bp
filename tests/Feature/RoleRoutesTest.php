@@ -79,6 +79,9 @@ class RoleRoutesTest extends TestCase
             ->assertSee('Pengajuan berhasil dikirim')
             ->assertSee('Chat Guru Tingkat 10 via WhatsApp')
             ->assertSee('href="https://wa.me/628123456789?text=', false)
+            ->assertSee('Assalamu%27alaikum', false)
+            ->assertSee('Konseling+Individu', false)
+            ->assertSee('Mohon+bantuannya', false)
             ->assertSee('Membutuhkan bimbingan')
             ->assertSee('Individu');
 
