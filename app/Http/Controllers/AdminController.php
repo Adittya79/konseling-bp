@@ -13,6 +13,7 @@ use App\Models\siswa;
 use App\Models\User;
 use App\Models\Walas;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
@@ -142,27 +144,8 @@ class AdminController extends Controller
 
     public function report(Request $request): View
     {
-        $validated = $request->validate([
-            'report_period' => ['nullable', Rule::in(['all', 'week', 'month', 'year'])],
-            'report_date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-        $reportPeriod = $validated['report_period'] ?? 'all';
-        $reportDate = $validated['report_date'] ?? now()->toDateString();
-        $periodBounds = $this->periodBounds($reportPeriod, $reportDate);
-        $completedSessionsQuery = JadwalKonseling::with([
-            'guruBp',
-            'booking.siswa',
-            'rujukanWalas.daftarSiswaWalas',
-            'catatanKonseling',
-        ])
-            ->whereNotNull('selesai_pada')
-            ->whereNotNull('id_guru_bp');
-        if ($periodBounds['start'] !== null && $periodBounds['end'] !== null) {
-            $completedSessionsQuery->whereBetween('selesai_pada', [
-                $periodBounds['start'],
-                $periodBounds['end'],
-            ]);
-        }
+        [$reportPeriod, $reportDate] = $this->validatedReportFilters($request);
+        $completedSessionsQuery = $this->completedSessionsQuery($reportPeriod, $reportDate);
 
         $teacherSummaries = (clone $completedSessionsQuery)
             ->select('id_guru_bp')
@@ -184,6 +167,85 @@ class AdminController extends Controller
             'totalCompletedSessions',
             'completedSessions'
         ));
+    }
+
+    public function exportReport(Request $request): StreamedResponse
+    {
+        [$reportPeriod, $reportDate] = $this->validatedReportFilters($request);
+        $filename = 'rekap-konseling-'.$reportPeriod.'-'.$reportDate.'.csv';
+
+        return response()->streamDownload(function () use ($reportPeriod, $reportDate): void {
+            $output = fopen('php://output', 'wb');
+            if ($output === false) {
+                throw new \RuntimeException('Tidak dapat membuka aliran untuk ekspor rekap konseling.');
+            }
+
+            if (fwrite($output, "\xEF\xBB\xBF") === false) {
+                throw new \RuntimeException('Gagal menulis penanda UTF-8 pada ekspor rekap konseling.');
+            }
+
+            $writeRow = static function (mixed $handle, array $row): void {
+                $safeRow = array_map(
+                    fn (mixed $value): string => self::spreadsheetSafeValue($value),
+                    $row
+                );
+
+                if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
+                    throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
+                }
+            };
+
+            $writeRow($output, [
+                'Waktu selesai',
+                'Guru BP',
+                'Tingkat Guru BP',
+                'Nama siswa',
+                'Kelas',
+                'Sumber',
+                'Waktu konseling',
+                'Alasan pengajuan',
+                'No. HP siswa',
+                'No. HP orang tua',
+                'Catatan konseling',
+                'Tingkat masalah',
+                'Tindak lanjut',
+            ]);
+
+            $this->completedSessionsQuery($reportPeriod, $reportDate)
+                ->orderBy('selesai_pada')
+                ->chunkById(200, function (Collection $sessions) use ($output, $writeRow): void {
+                    foreach ($sessions as $session) {
+                        $student = $session->booking?->siswa;
+                        $rosterStudent = $session->rujukanWalas?->daftarSiswaWalas;
+                        $referral = $session->rujukanWalas;
+                        $note = $session->catatanKonseling;
+
+                        $writeRow($output, [
+                            $session->selesai_pada
+                                ? Carbon::parse($session->selesai_pada)->format('Y-m-d H:i:s')
+                                : '',
+                            $session->guruBp?->nama_lengkap ?? '',
+                            $session->guruBp?->tingkat ?? '',
+                            $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? '',
+                            $student?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
+                            $session->booking ? 'Pengajuan siswa' : 'Rujukan wali kelas',
+                            $session->jadwal_konseling
+                                ? Carbon::parse($session->jadwal_konseling)->format('Y-m-d H:i:s')
+                                : '',
+                            $session->booking?->alasan ?? $referral?->alasan ?? '',
+                            $referral?->no_hp_siswa ?? $rosterStudent?->no_hp_siswa ?? $student?->no_wa ?? '',
+                            $referral?->no_hp_orang_tua ?? $rosterStudent?->no_hp_orang_tua ?? '',
+                            $note?->catatan ?? '',
+                            $note?->tingkat_masalah ?? '',
+                            $note?->tindak_lanjut ?? '',
+                        ]);
+                    }
+                }, 'id');
+
+            fclose($output);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     public function storeUser(Request $request): RedirectResponse
@@ -446,6 +508,51 @@ class AdminController extends Controller
             'wali_kelas' => 'Wali Kelas',
             'siswa' => 'Siswa',
         };
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function validatedReportFilters(Request $request): array
+    {
+        $validated = $request->validate([
+            'report_period' => ['nullable', Rule::in(['all', 'week', 'month', 'year'])],
+            'report_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return [
+            $validated['report_period'] ?? 'all',
+            $validated['report_date'] ?? now()->toDateString(),
+        ];
+    }
+
+    private function completedSessionsQuery(string $reportPeriod, string $reportDate): Builder
+    {
+        $periodBounds = $this->periodBounds($reportPeriod, $reportDate);
+        $query = JadwalKonseling::with([
+            'guruBp',
+            'booking.siswa',
+            'rujukanWalas.daftarSiswaWalas',
+            'catatanKonseling',
+        ])
+            ->whereNotNull('selesai_pada')
+            ->whereNotNull('id_guru_bp');
+
+        if ($periodBounds['start'] !== null && $periodBounds['end'] !== null) {
+            $query->whereBetween('selesai_pada', [
+                $periodBounds['start'],
+                $periodBounds['end'],
+            ]);
+        }
+
+        return $query;
+    }
+
+    private static function spreadsheetSafeValue(mixed $value): string
+    {
+        $value = (string) ($value ?? '');
+
+        return preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'".$value : $value;
     }
 
     /**

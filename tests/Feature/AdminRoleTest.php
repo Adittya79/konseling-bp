@@ -220,6 +220,21 @@ class AdminRoleTest extends TestCase
             ->assertSee('Detail lengkap catatan sesi')
             ->assertSee('Jadwalkan evaluasi lanjutan')
             ->assertViewHas('totalCompletedSessions', 4);
+
+        $export = $this->get(route('admin.rekap_konseling.export', [
+            'report_period' => 'week',
+            'report_date' => '2026-12-07',
+        ]));
+        $export->assertOk();
+        $this->assertStringContainsString(
+            'attachment; filename=rekap-konseling-week-2026-12-07.csv',
+            (string) $export->headers->get('content-disposition')
+        );
+        $csv = $export->streamedContent();
+        $this->assertStringContainsString('Detail lengkap catatan sesi', $csv);
+        $this->assertStringContainsString('Report Student 1', $csv);
+        $this->assertStringNotContainsString('Report Student 3', $csv);
+        $this->assertStringContainsString('Waktu selesai', $csv);
     }
 
     public function test_non_admin_cannot_open_admin_dashboard_or_create_users(): void
@@ -233,6 +248,7 @@ class AdminRoleTest extends TestCase
         $this->actingAs(RoleAccount::fromRole('guru_bp', (object) $teacher->getAttributes()));
 
         $this->get(route('admin.dashboard'))->assertForbidden();
+        $this->get(route('admin.rekap_konseling.export'))->assertForbidden();
         $this->post(route('admin.users.store'), [])->assertForbidden();
     }
 

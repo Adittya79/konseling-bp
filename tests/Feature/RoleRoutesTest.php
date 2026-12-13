@@ -500,6 +500,36 @@ class RoleRoutesTest extends TestCase
         $this->get(route('rekap_konseling', ['period' => 'all', 'date' => '2026-12-07']))
             ->assertOk()
             ->assertViewHas('rekaplist', fn ($notes): bool => $notes->total() === 4);
+
+        $csvResponse = $this->get(route('rekap_konseling.export.csv', [
+            'period' => 'week',
+            'date' => '2026-12-07',
+        ]));
+        $csvResponse->assertOk();
+        $csv = $csvResponse->streamedContent();
+        $this->assertStringContainsString('Period report note 1', $csv);
+        $this->assertStringNotContainsString('Period report note 2', $csv);
+
+        $this->get(route('rekap_konseling.export.pdf', [
+            'period' => 'week',
+            'date' => '2026-12-07',
+        ]))
+            ->assertOk()
+            ->assertViewHas('rekaplist', fn ($notes): bool => $notes->count() === 1)
+            ->assertSee('Period report note 1')
+            ->assertSee('window.print()', false);
+
+        $otherTeacher = GuruBp::create([
+            'nama_lengkap' => 'Other Period Teacher',
+            'email' => 'other-period-teacher@example.com',
+            'password' => bcrypt('password'),
+            'tingkat' => '10',
+        ]);
+        $otherCsv = $this->actingAs(RoleAccount::fromRole('guru_bp', (object) $otherTeacher->getAttributes()))
+            ->get(route('rekap_konseling.export.csv'))
+            ->assertOk()
+            ->streamedContent();
+        $this->assertStringNotContainsString('Period report note 1', $otherCsv);
     }
 
     public function test_guru_bp_can_add_documentation_without_a_scheduled_session(): void

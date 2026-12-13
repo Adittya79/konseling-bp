@@ -149,9 +149,9 @@
                             class="w-full rounded-xl border border-gray-300 bg-white py-2.5 px-3.5 text-sm font-medium text-[#111111] shadow-xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                     </div>
 
-                    <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+                    <div class="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
                         <button type="submit"
-                            class="flex-1 sm:flex-initial inline-flex items-center justify-center rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs hover:bg-[#222222] transition">
+                            class="inline-flex items-center justify-center rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs hover:bg-[#222222] transition">
                             Terapkan Filter
                         </button>
                         @if ($reportPeriod !== 'all')
@@ -160,11 +160,20 @@
                                 Reset
                             </a>
                         @endif
+                        <a href="{{ route('admin.rekap_konseling.export', ['report_period' => $reportPeriod, 'report_date' => $reportDate]) }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-green-700 bg-green-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-800 transition">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 3v12m0 0 4-4m-4 4-4-4m-3 7h14" />
+                            </svg>
+                            Ekspor CSV
+                        </a>
                     </div>
                 </form>
                 <p class="mt-2.5 text-xs text-gray-500">
-                    Mingguan dihitung Senin sampai Minggu. Tanggal acuan menentukan minggu, bulan, atau tahun yang
-                    ditampilkan.
+                    Ekspor mengunduh semua sesi pada periode terpilih (tidak hanya halaman saat ini) dalam format CSV
+                    yang dapat dibuka di Excel. Mingguan dihitung Senin sampai Minggu; tanggal acuan menentukan periode.
                 </p>
             </div>
 

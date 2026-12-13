@@ -188,6 +188,20 @@
                     @endif
                 </div>
             </form>
+            <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
+                <a href="{{ route('rekap_konseling.export.csv', ['search' => $search, 'period' => $period, 'date' => $periodDate]) }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-green-800">
+                    Ekspor CSV
+                </a>
+                <a href="{{ route('rekap_konseling.export.pdf', ['search' => $search, 'period' => $period, 'date' => $periodDate]) }}"
+                    target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-800">
+                    Cetak / Simpan PDF
+                </a>
+                <span class="text-xs text-gray-500">
+                    CSV dapat dibuka di Excel. Untuk PDF, pilih “Save as PDF” pada dialog cetak.
+                </span>
+            </div>
         </section>
 
         <!-- Tabel Rekap Konseling -->

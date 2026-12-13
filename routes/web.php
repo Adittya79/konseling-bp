@@ -21,6 +21,10 @@ Route::middleware(['auth', 'role:guru_bp'])->group(function () {
     Route::get('/dashboard', [GuruBpController::class, 'dashboard'])->name('dashboard_bk');
     Route::get('/inbox', [GuruBpController::class, 'inbox'])->name('inbox');
     Route::get('/rekap', [GuruBpController::class, 'rekap'])->name('rekap_konseling');
+    Route::get('/rekap/export/csv', [GuruBpController::class, 'exportRekapCsv'])
+        ->name('rekap_konseling.export.csv');
+    Route::get('/rekap/export/pdf', [GuruBpController::class, 'exportRekapPdf'])
+        ->name('rekap_konseling.export.pdf');
     Route::get('/catatan', [GuruBpController::class, 'catatan'])->name('catatan_konseling');
     Route::post('/catatan-konseling', [GuruBpController::class, 'store'])->name('store_catatan_konseling');
     Route::patch('/bookings/{id}/status', [GuruBpController::class, 'updateStatusBook'])->name('update_status_book');
@@ -51,6 +55,8 @@ Route::prefix('walas')->name('walas.')->middleware(['auth', 'role:wali_kelas'])-
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/rekap-konseling', [AdminController::class, 'report'])->name('rekap_konseling');
+    Route::get('/rekap-konseling/export', [AdminController::class, 'exportReport'])
+        ->name('rekap_konseling.export');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::patch('/users/{role}/{id}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::delete('/users/{role}/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');

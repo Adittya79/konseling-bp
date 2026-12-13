@@ -11,6 +11,7 @@ use App\Models\RujukanWalas;
 use App\Models\siswa;
 use App\Services\SchoolGradeService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GuruBpController extends Controller
 {
@@ -157,37 +159,8 @@ class GuruBpController extends Controller
     public function rekap(Request $request): View
     {
         $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
-        $search = trim((string) $request->input('search', ''));
-        $validated = $request->validate([
-            'period' => ['nullable', Rule::in(['all', 'week', 'month', 'year'])],
-            'date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-        $period = $validated['period'] ?? 'all';
-        $periodDate = $validated['date'] ?? now()->toDateString();
-        $periodBounds = $this->periodBounds($period, $periodDate);
-        $notesQuery = CatatanKonseling::with(['siswa', 'daftarSiswaWalas', 'jadwal'])
-            ->where('id_guru_bp', $guruBp->id);
-        if ($search !== '') {
-            $this->applyNoteSearch($notesQuery, $search);
-        }
-        if ($periodBounds['start'] !== null && $periodBounds['end'] !== null) {
-            $notesQuery->where(function (Builder $query) use ($periodBounds): void {
-                $query->whereHas('jadwal', function (Builder $scheduleQuery) use ($periodBounds): void {
-                    $scheduleQuery->whereNotNull('selesai_pada')
-                        ->whereBetween('selesai_pada', [
-                            $periodBounds['start'],
-                            $periodBounds['end'],
-                        ]);
-                })->orWhere(function (Builder $standaloneNoteQuery) use ($periodBounds): void {
-                    $standaloneNoteQuery->whereNull('id_jadwal_konseling')
-                        ->whereBetween('created_at', [
-                            $periodBounds['start'],
-                            $periodBounds['end'],
-                        ]);
-                });
-            });
-        }
-        $rekaplist = $notesQuery
+        [$search, $period, $periodDate] = $this->validatedRekapFilters($request);
+        $rekaplist = $this->counselingNotesQuery($guruBp, $search, $period, $periodDate)
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -197,6 +170,95 @@ class GuruBpController extends Controller
         return view('content.bp.rekap_konseling', compact(
             'rekaplist',
             'inboxCount',
+            'search',
+            'period',
+            'periodDate'
+        ));
+    }
+
+    public function exportRekapCsv(Request $request): StreamedResponse
+    {
+        $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
+        [$search, $period, $periodDate] = $this->validatedRekapFilters($request);
+        $filename = 'rekap-konseling-guru-bp-'.$period.'-'.$periodDate.'.csv';
+
+        return response()->streamDownload(function () use ($guruBp, $search, $period, $periodDate): void {
+            $output = fopen('php://output', 'wb');
+            if ($output === false) {
+                throw new \RuntimeException('Tidak dapat membuka aliran untuk ekspor rekap konseling.');
+            }
+
+            if (fwrite($output, "\xEF\xBB\xBF") === false) {
+                throw new \RuntimeException('Gagal menulis penanda UTF-8 pada ekspor rekap konseling.');
+            }
+
+            $writeRow = static function (mixed $handle, array $row): void {
+                $safeRow = array_map(
+                    fn (mixed $value): string => self::spreadsheetSafeValue($value),
+                    $row
+                );
+
+                if (fputcsv($handle, $safeRow, ',', '"', '') === false) {
+                    throw new \RuntimeException('Gagal menulis baris ekspor rekap konseling.');
+                }
+            };
+
+            $writeRow($output, [
+                'Guru BP',
+                'Tingkat Guru BP',
+                'Nama siswa',
+                'Kelas',
+                'Sumber siswa',
+                'Tanggal sesi/catatan',
+                'Tingkat masalah',
+                'Catatan konseling',
+                'Tindak lanjut',
+                'No. HP siswa',
+                'No. HP orang tua',
+            ]);
+
+            $this->counselingNotesQuery($guruBp, $search, $period, $periodDate)
+                ->latest()
+                ->chunkById(200, function (EloquentCollection $notes) use ($guruBp, $output, $writeRow): void {
+                    foreach ($notes as $note) {
+                        $rosterStudent = $note->daftarSiswaWalas;
+                        $date = $note->jadwal?->selesai_pada
+                            ?? $note->jadwal?->jadwal_konseling
+                            ?? $note->created_at;
+
+                        $writeRow($output, [
+                            $guruBp->nama_lengkap,
+                            $guruBp->tingkat ?? '',
+                            $note->siswa?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan',
+                            $note->siswa?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '',
+                            $note->siswa ? 'Akun siswa' : ($rosterStudent ? 'Daftar siswa wali kelas' : ''),
+                            $date ? Carbon::parse($date)->format('Y-m-d H:i:s') : '',
+                            $note->tingkat_masalah ?? '',
+                            $note->catatan ?? '',
+                            $note->tindak_lanjut ?? '',
+                            $note->siswa?->no_wa ?? $rosterStudent?->no_hp_siswa ?? '',
+                            $rosterStudent?->no_hp_orang_tua ?? '',
+                        ]);
+                    }
+                }, 'id');
+
+            fclose($output);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function exportRekapPdf(Request $request): View
+    {
+        $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
+        [$search, $period, $periodDate] = $this->validatedRekapFilters($request);
+        $rekaplist = $this->counselingNotesQuery($guruBp, $search, $period, $periodDate)
+            ->latest()
+            ->get();
+
+        return view('content.bp.rekap_konseling_print', compact(
+            'guruBp',
+            'rekaplist',
             'search',
             'period',
             'periodDate'
@@ -558,6 +620,66 @@ class GuruBpController extends Controller
             && $schedule?->jadwal_konseling !== null
             && $schedule->selesai_pada === null
             && ($schedule->id_guru_bp === null || (int) $schedule->id_guru_bp === (int) $guruBp->id);
+    }
+
+    /**
+     * @return array{0: string, 1: string, 2: string}
+     */
+    private function validatedRekapFilters(Request $request): array
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'period' => ['nullable', Rule::in(['all', 'week', 'month', 'year'])],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return [
+            trim((string) ($validated['search'] ?? '')),
+            $validated['period'] ?? 'all',
+            $validated['date'] ?? now()->toDateString(),
+        ];
+    }
+
+    private function counselingNotesQuery(
+        GuruBp $guruBp,
+        string $search,
+        string $period,
+        string $periodDate
+    ): Builder {
+        $periodBounds = $this->periodBounds($period, $periodDate);
+        $query = CatatanKonseling::with(['siswa', 'daftarSiswaWalas', 'jadwal'])
+            ->where('id_guru_bp', $guruBp->id);
+
+        if ($search !== '') {
+            $this->applyNoteSearch($query, $search);
+        }
+
+        if ($periodBounds['start'] !== null && $periodBounds['end'] !== null) {
+            $query->where(function (Builder $query) use ($periodBounds): void {
+                $query->whereHas('jadwal', function (Builder $scheduleQuery) use ($periodBounds): void {
+                    $scheduleQuery->whereNotNull('selesai_pada')
+                        ->whereBetween('selesai_pada', [
+                            $periodBounds['start'],
+                            $periodBounds['end'],
+                        ]);
+                })->orWhere(function (Builder $standaloneNoteQuery) use ($periodBounds): void {
+                    $standaloneNoteQuery->whereNull('id_jadwal_konseling')
+                        ->whereBetween('created_at', [
+                            $periodBounds['start'],
+                            $periodBounds['end'],
+                        ]);
+                });
+            });
+        }
+
+        return $query;
+    }
+
+    private static function spreadsheetSafeValue(mixed $value): string
+    {
+        $value = (string) ($value ?? '');
+
+        return preg_match('/^[\s]*[=+\-@]/u', $value) === 1 ? "'".$value : $value;
     }
 
     private function applyNoteSearch(Builder $query, string $search): Builder
