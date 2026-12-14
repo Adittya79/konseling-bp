@@ -171,52 +171,67 @@
                 @csrf
 
                 <!-- Baris 1: Siswa & Tingkat Masalah -->
-                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <div>
-                        <label for="target_siswa" class="mb-1.5 block text-sm font-semibold text-[#111111]">
+                <div>
+                    <div class="mb-1.5 flex items-center justify-between gap-2">
+                        <label for="target_siswa" class="text-sm font-semibold text-[#111111]">
                             Siswa <span class="text-[#FF4D2D]">*</span>
                         </label>
-                        <div class="mb-2 flex gap-2">
-                            <input id="student-search" type="search" placeholder="Cari nama atau kelas siswa..."
-                                aria-label="Cari siswa di daftar catatan"
-                                class="w-full rounded-xl border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600]">
-                            <button id="filter-students" type="button"
-                                class="shrink-0 rounded-xl bg-[#111111] px-4 py-2 text-sm font-bold text-[#FFD600] transition hover:bg-[#222222]">
-                                Cari
-                            </button>
-                        </div>
-                        <select id="target_siswa" name="target_siswa" required
-                            class="w-full rounded-xl border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
-                            <option value="">Pilih siswa</option>
-                            @foreach ($studentOptions as $student)
-                                <option value="{{ $student['value'] }}" @selected($selectedStudent === $student['value'])>
-                                    {{ $student['name'] }} - {{ $student['class'] }} ({{ $student['source'] }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('target_siswa')" class="mt-1.5" />
-                        @if ($studentOptions->isEmpty())
-                            <p class="mt-1.5 text-xs font-medium text-amber-800">
-                                Belum ada siswa yang dapat dipilih untuk tingkat tanggung jawab Anda.
-                            </p>
-                        @endif
+                        <span id="student-count-info" class="text-xs font-medium text-gray-500">
+                            {{ $studentOptions->count() }} siswa tersedia
+                        </span>
                     </div>
 
-                    <div>
-                        <label for="tingkat_masalah" class="mb-1.5 block text-sm font-semibold text-[#111111]">
-                            Tingkat Masalah <span class="text-[#FF4D2D]">*</span>
-                        </label>
-                        <select id="tingkat_masalah" name="tingkat_masalah" required
-                            class="w-full rounded-xl border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
-                            <option value="">Pilih tingkat masalah</option>
-                            @foreach (['rendah', 'sedang', 'tinggi'] as $tingkat)
-                                <option value="{{ $tingkat }}" @selected(old('tingkat_masalah') === $tingkat)>
-                                    {{ ucfirst($tingkat) }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('tingkat_masalah')" class="mt-1.5" />
+                    <div class="space-y-2.5 rounded-xl border border-gray-200 bg-[#F9FAFB] p-3.5">
+                        <!-- Baris Cari Siswa -->
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <span
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                        aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                                    </svg>
+                                </span>
+                                <input id="student-search" type="search"
+                                    placeholder="Cari nama, kelas, atau asal data..."
+                                    aria-label="Cari siswa di daftar catatan"
+                                    class="w-full rounded-xl border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-[#111111] placeholder-gray-400 focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                            </div>
+                            <button id="filter-students" type="button"
+                                class="shrink-0 rounded-xl bg-[#111111] px-3.5 py-2 text-xs font-bold text-[#FFD600] transition hover:bg-[#222222]">
+                                Cari
+                            </button>
+                            <button id="reset-student-search" type="button"
+                                class="hidden shrink-0 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition hover:bg-gray-100">
+                                Reset
+                            </button>
+                        </div>
+
+                        <!-- Dropdown Pilih Siswa -->
+                        <div>
+                            <label for="target_siswa"
+                                class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                                Pilih Siswa
+                            </label>
+                            <select id="target_siswa" name="target_siswa" required
+                                class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                                <option value="">-- Pilih siswa dari daftar --</option>
+                                @foreach ($studentOptions as $student)
+                                    <option value="{{ $student['value'] }}" @selected($selectedStudent === $student['value'])>
+                                        {{ $student['name'] }} — {{ $student['class'] }} ({{ $student['source'] }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
+
+                    <x-input-error :messages="$errors->get('target_siswa')" class="mt-1.5" />
+                    @if ($studentOptions->isEmpty())
+                        <p class="mt-1.5 text-xs font-medium text-amber-800">
+                            Belum ada siswa yang dapat dipilih untuk tingkat tanggung jawab Anda.
+                        </p>
+                    @endif
                 </div>
 
                 <!-- Baris 2: Tautan Sesi Konseling (Opsional) -->
@@ -295,24 +310,35 @@
     <script>
         const studentSearch = document.getElementById('student-search');
         const filterStudents = document.getElementById('filter-students');
+        const resetStudentSearch = document.getElementById('reset-student-search');
         const studentSelect = document.getElementById('target_siswa');
+        const studentCountInfo = document.getElementById('student-count-info');
 
         function filterStudentOptions() {
             const query = studentSearch.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
 
             Array.from(studentSelect.options).forEach((option, index) => {
-                if (index > 0) {
-                    option.hidden = query !== '' && !option.textContent.toLocaleLowerCase().includes(query);
-                }
+                if (index === 0) return;
+
+                const isMatch = query === '' || option.textContent.toLocaleLowerCase().includes(query);
+                option.hidden = !isMatch;
+                if (isMatch) visibleCount++;
             });
 
             const selectedOption = studentSelect.options[studentSelect.selectedIndex];
             if (selectedOption && selectedOption.hidden) {
                 studentSelect.value = '';
             }
+
+            resetStudentSearch.classList.toggle('hidden', query === '');
+            studentCountInfo.textContent = query === ''
+                ? `${visibleCount} siswa tersedia`
+                : `${visibleCount} hasil ditemukan`;
         }
 
         filterStudents.addEventListener('click', filterStudentOptions);
+        studentSearch.addEventListener('input', filterStudentOptions);
         studentSearch.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -320,16 +346,11 @@
             }
         });
 
-        const catatanInput = document.getElementById('catatan');
-        const catatanCounter = document.getElementById('catatan-counter');
-
-        function updateCatatanCounter() {
-            const length = catatanInput.value.length;
-            catatanCounter.textContent = `${length} karakter`;
-        }
-
-        updateCatatanCounter();
-        catatanInput.addEventListener('input', updateCatatanCounter);
+        resetStudentSearch.addEventListener('click', () => {
+            studentSearch.value = '';
+            filterStudentOptions();
+            studentSearch.focus();
+        });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>
