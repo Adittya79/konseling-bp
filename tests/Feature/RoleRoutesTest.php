@@ -280,16 +280,23 @@ class RoleRoutesTest extends TestCase
         ])->assertSessionHasErrors('id_jadwal_konseling');
 
         $this->post(route('complete_counseling_session', $schedule->id))
-            ->assertRedirect(route('catatan_konseling'));
+            ->assertRedirect(route('catatan_konseling', [
+                'target_siswa' => 'siswa:'.$student->id,
+                'id_jadwal_konseling' => $schedule->id,
+            ]));
 
         $this->assertNotNull($schedule->fresh()->selesai_pada);
         $this->get(route('inbox'))
             ->assertOk()
             ->assertDontSee('Past Appointment Student');
-        $this->get(route('catatan_konseling'))
+        $this->get(route('catatan_konseling', [
+            'target_siswa' => 'siswa:'.$student->id,
+            'id_jadwal_konseling' => $schedule->id,
+        ]))
             ->assertOk()
             ->assertSee('Past Appointment Student - X-1 (Akun siswa)')
-            ->assertSee('value="'.$schedule->id.'"', false);
+            ->assertSee('value="siswa:'.$student->id.'" selected', false)
+            ->assertSee('value="'.$schedule->id.'" selected', false);
 
         $this->assertDatabaseHas('table_book_mandiri', [
             'id' => $booking->id,
@@ -362,7 +369,10 @@ class RoleRoutesTest extends TestCase
 
         $this->actingAs($account)
             ->post(route('complete_counseling_session', $schedule->id))
-            ->assertRedirect(route('catatan_konseling'));
+            ->assertRedirect(route('catatan_konseling', [
+                'target_siswa' => 'siswa:'.$student->id,
+                'id_jadwal_konseling' => $schedule->id,
+            ]));
 
         $this->actingAs($account)
             ->get(route('rekap_konseling'))
@@ -698,7 +708,10 @@ class RoleRoutesTest extends TestCase
             RujukanWalas::firstOrFail()->id
         )->value('id');
         $this->post(route('complete_counseling_session', $referralScheduleId))
-            ->assertRedirect(route('catatan_konseling'));
+            ->assertRedirect(route('catatan_konseling', [
+                'target_siswa' => 'roster:'.$student->id,
+                'id_jadwal_konseling' => $referralScheduleId,
+            ]));
 
         $this->post(route('store_catatan_konseling'), [
             'target_siswa' => 'roster:'.$student->id,

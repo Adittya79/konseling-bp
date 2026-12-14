@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\DaftarSiswaWalas;
 use App\Models\RoleAccount;
 use App\Models\Walas;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 use ZipArchive;
@@ -131,6 +134,68 @@ class WalasRosterImportTest extends TestCase
         ]);
     }
 
+    public function test_import_rejects_nis_used_by_another_wali(): void
+    {
+        $firstWali = $this->createWali('XI-1');
+        $secondWali = $this->createWali('XI-2');
+        $this->createStudent($firstWali, 'First Student', 'XI-1', 'X1001');
+
+        $file = UploadedFile::fake()->createWithContent(
+            'siswa.csv',
+            "nama_siswa,kelas,no_hp_siswa,no_hp_orang_tua,nis\nSecond Student,XI-2,08123456781,08234567893,X1001\n"
+        );
+
+        $this->actingAs($secondWali)
+            ->post(route('walas.import_siswa'), ['file' => $file])
+            ->assertSessionHasErrors('file');
+
+        $this->assertDatabaseMissing('table_kontak_walas', [
+            'id_walas' => $secondWali->getKey(),
+            'nis' => 'X1001',
+        ]);
+    }
+
+    public function test_import_updates_existing_student_with_the_same_nis(): void
+    {
+        $walas = $this->createWali('XI-1');
+        $student = $this->createStudent($walas, 'Old Name', 'XI-1', 'X1001');
+        $file = UploadedFile::fake()->createWithContent(
+            'siswa.csv',
+            "nama_siswa,kelas,no_hp_siswa,no_hp_orang_tua,nis\nUpdated Name,XI-1,08123456782,08234567894,X1001\n"
+        );
+
+        $this->actingAs($walas)
+            ->post(route('walas.import_siswa'), ['file' => $file])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('table_kontak_walas', 1);
+        $this->assertDatabaseHas('table_kontak_walas', [
+            'id' => $student->getKey(),
+            'nama_siswa' => 'Updated Name',
+            'nis' => 'X1001',
+        ]);
+    }
+
+    public function test_database_rejects_duplicate_nis_across_walis(): void
+    {
+        $firstWali = $this->createWali('XI-1');
+        $secondWali = $this->createWali('XI-2');
+        $this->createStudent($firstWali, 'First Student', 'XI-1', 'X1001');
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        DB::table('table_kontak_walas')->insert([
+            'id_walas' => $secondWali->getKey(),
+            'nama_siswa' => 'Second Student',
+            'kelas' => 'XI-2',
+            'no_hp_siswa' => '08123456781',
+            'no_hp_orang_tua' => '08234567893',
+            'nis' => 'X1001',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     private function createWali(string $class): RoleAccount
     {
         $walas = Walas::create([
@@ -141,6 +206,22 @@ class WalasRosterImportTest extends TestCase
         ]);
 
         return RoleAccount::fromRole('wali_kelas', (object) $walas->getAttributes());
+    }
+
+    private function createStudent(
+        RoleAccount $walas,
+        string $name,
+        string $class,
+        string $nis
+    ): DaftarSiswaWalas {
+        return DaftarSiswaWalas::create([
+            'id_walas' => $walas->getKey(),
+            'nama_siswa' => $name,
+            'kelas' => $class,
+            'no_hp_siswa' => '08123456780',
+            'no_hp_orang_tua' => '08234567890',
+            'nis' => $nis,
+        ]);
     }
 
     /**

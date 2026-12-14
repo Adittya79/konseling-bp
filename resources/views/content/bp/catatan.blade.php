@@ -186,7 +186,7 @@
                             class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                             <option value="">Pilih siswa</option>
                             @foreach ($studentOptions as $student)
-                                <option value="{{ $student['value'] }}" @selected(old('target_siswa') === $student['value'])>
+                                <option value="{{ $student['value'] }}" @selected($selectedStudent === $student['value'])>
                                     {{ $student['name'] }} - {{ $student['class'] }} ({{ $student['source'] }})
                                 </option>
                             @endforeach
@@ -225,7 +225,7 @@
                         class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                         <option value="">                        Catatan mandiri tanpa hubungan ke sesi</option>
                         @foreach ($completedSessions as $session)
-                            <option value="{{ $session['id'] }}" @selected(old('id_jadwal_konseling') == $session['id'])>
+                            <option value="{{ $session['id'] }}" @selected((string) $selectedSession === (string) $session['id'])>
                                 {{ $session['name'] }} - {{ $session['class'] }} |
                                 {{ \Illuminate\Support\Carbon::parse($session['scheduled_at'])->format('d-m-Y H:i') }}
                             </option>

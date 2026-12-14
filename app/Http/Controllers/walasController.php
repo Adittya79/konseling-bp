@@ -12,6 +12,7 @@ use App\Models\siswa;
 use App\Models\Walas;
 use App\Services\SchoolGradeService;
 use App\Services\StudentRosterImportService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -148,7 +149,12 @@ class walasController extends Controller
             'nama_siswa' => ['required', 'string', 'max:255'],
             'no_hp_siswa' => ['required', 'string', 'max:50'],
             'no_hp_orang_tua' => ['required', 'string', 'max:50'],
-            'nis' => ['nullable', 'string', 'max:50'],
+            'nis' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('table_kontak_walas', 'nis')->ignore($id),
+            ],
         ]);
 
         $walas = Walas::findOrFail($request->user()->getKey());
@@ -185,7 +191,7 @@ class walasController extends Controller
             'nama_siswa' => ['required', 'string', 'max:255'],
             'no_hp_siswa' => ['required', 'string', 'max:50'],
             'no_hp_orang_tua' => ['required', 'string', 'max:50'],
-            'nis' => ['nullable', 'string', 'max:50'],
+            'nis' => ['nullable', 'string', 'max:50', Rule::unique('table_kontak_walas', 'nis')],
         ]);
 
         $walas = Walas::findOrFail($request->user()->getKey());
@@ -242,7 +248,13 @@ class walasController extends Controller
                 'kelas' => ['required', 'string', 'max:100'],
                 'no_hp_siswa' => ['required', 'string', 'max:50'],
                 'no_hp_orang_tua' => ['required', 'string', 'max:50'],
-                'nis' => ['nullable', 'string', 'max:50'],
+                'nis' => [
+                    'nullable',
+                    'string',
+                    'max:50',
+                    Rule::unique('table_kontak_walas', 'nis')
+                        ->where(fn ($query) => $query->where('id_walas', '!=', $walas->id)),
+                ],
             ]);
 
             if ($validator->fails()) {
@@ -265,32 +277,56 @@ class walasController extends Controller
             throw ValidationException::withMessages(['file' => $errors]);
         }
 
-        $counts = DB::transaction(function () use ($validRows, $walas): array {
-            $created = 0;
-            $updated = 0;
+        try {
+            $counts = DB::transaction(function () use ($validRows, $walas): array {
+                $created = 0;
+                $updated = 0;
 
-            foreach ($validRows as $student) {
-                $identity = ['id_walas' => $walas->id];
-                if ($student['nis'] !== null) {
-                    $identity['nis'] = $student['nis'];
-                } else {
-                    $identity['nama_siswa'] = $student['nama_siswa'];
-                    $identity['no_hp_orang_tua'] = $student['no_hp_orang_tua'];
+                foreach ($validRows as $student) {
+                    $values = [
+                        'id_walas' => $walas->id,
+                        'nama_siswa' => $student['nama_siswa'],
+                        'kelas' => $walas->kelas_yang_diwalikelasi,
+                        'no_hp_siswa' => $student['no_hp_siswa'],
+                        'no_hp_orang_tua' => $student['no_hp_orang_tua'],
+                        'nis' => $student['nis'],
+                    ];
+
+                    if ($student['nis'] !== null) {
+                        $record = DaftarSiswaWalas::where('nis', $student['nis'])->first();
+                        if ($record !== null && (int) $record->id_walas !== (int) $walas->id) {
+                            throw ValidationException::withMessages([
+                                'file' => 'NIS '.$student['nis'].' sudah digunakan oleh siswa lain.',
+                            ]);
+                        }
+
+                        if ($record === null) {
+                            $record = DaftarSiswaWalas::create($values);
+                            $created++;
+                        } else {
+                            $record->update($values);
+                            $updated++;
+                        }
+
+                        continue;
+                    }
+
+                    $record = DaftarSiswaWalas::updateOrCreate([
+                        'id_walas' => $walas->id,
+                        'nama_siswa' => $student['nama_siswa'],
+                        'no_hp_orang_tua' => $student['no_hp_orang_tua'],
+                    ], $values);
+
+                    $record->wasRecentlyCreated ? $created++ : $updated++;
                 }
 
-                $record = DaftarSiswaWalas::updateOrCreate($identity, [
-                    'nama_siswa' => $student['nama_siswa'],
-                    'kelas' => $walas->kelas_yang_diwalikelasi,
-                    'no_hp_siswa' => $student['no_hp_siswa'],
-                    'no_hp_orang_tua' => $student['no_hp_orang_tua'],
-                    'nis' => $student['nis'],
-                ]);
-
-                $record->wasRecentlyCreated ? $created++ : $updated++;
-            }
-
-            return compact('created', 'updated');
-        });
+                return compact('created', 'updated');
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'file' => 'Salah satu NIS sudah digunakan oleh siswa lain.',
+            ]);
+        }
 
         return back()->with(
             'success',

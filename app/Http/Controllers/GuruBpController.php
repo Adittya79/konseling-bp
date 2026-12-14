@@ -312,9 +312,11 @@ class GuruBpController extends Controller
         }
     }
 
-    public function catatan(): View
+    public function catatan(Request $request): View
     {
         $guruBp = GuruBp::findOrFail(auth()->user()->getKey());
+        $selectedStudent = old('target_siswa', $request->query('target_siswa'));
+        $selectedSession = old('id_jadwal_konseling', $request->query('id_jadwal_konseling'));
         $tingkatGuru = in_array((string) $guruBp->tingkat, ['10', '11', '12'], true)
             ? (string) $guruBp->tingkat
             : null;
@@ -381,7 +383,14 @@ class GuruBpController extends Controller
         [$bookings, $referrals] = $this->activeAppointmentsFor($guruBp);
         $inboxCount = $bookings->count() + $referrals->count();
 
-        return view('content.bp.catatan', compact('guruBp', 'studentOptions', 'completedSessions', 'inboxCount'));
+        return view('content.bp.catatan', compact(
+            'guruBp',
+            'studentOptions',
+            'completedSessions',
+            'inboxCount',
+            'selectedStudent',
+            'selectedSession'
+        ));
     }
 
     public function store(Request $request): RedirectResponse
@@ -483,7 +492,7 @@ class GuruBpController extends Controller
     {
         $guruBp = GuruBp::findOrFail($request->user()->getKey());
 
-        DB::transaction(function () use ($guruBp, $id): void {
+        $targetStudent = DB::transaction(function () use ($guruBp, $id): string {
             $schedule = JadwalKonseling::with(['booking.siswa', 'rujukanWalas.daftarSiswaWalas'])
                 ->whereKey($id)
                 ->lockForUpdate()
@@ -514,9 +523,16 @@ class GuruBpController extends Controller
             $schedule->id_guru_bp ??= $guruBp->id;
             $schedule->selesai_pada = now();
             $schedule->save();
+
+            return $hasBooking
+                ? 'siswa:'.$schedule->booking->id_siswa
+                : 'roster:'.$schedule->rujukanWalas->id_daftar_siswa_walas;
         });
 
-        return redirect()->route('catatan_konseling')->with(
+        return redirect()->route('catatan_konseling', [
+            'target_siswa' => $targetStudent,
+            'id_jadwal_konseling' => $id,
+        ])->with(
             'success',
             'Sesi ditandai selesai. Anda dapat langsung membuat catatan konseling di halaman ini.'
         );
