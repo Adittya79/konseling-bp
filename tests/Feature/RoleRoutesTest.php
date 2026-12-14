@@ -603,6 +603,15 @@ class RoleRoutesTest extends TestCase
             'tingkat_masalah' => 'rendah',
             'tindak_lanjut' => 'Pantau perkembangan siswa',
         ]);
+
+        $this->get(route('rekap_konseling'))
+            ->assertOk()
+            ->assertSee('Detail')
+            ->assertSee('data-note-detail', false)
+            ->assertSee('data-note="Dokumentasi konseling mandiri"', false)
+            ->assertSee('data-type="Catatan mandiri"', false)
+            ->assertSee('id="note-detail-dialog"', false)
+            ->assertSee('Detail Catatan Konseling');
     }
 
     public function test_wali_kelas_can_create_a_student_referral(): void

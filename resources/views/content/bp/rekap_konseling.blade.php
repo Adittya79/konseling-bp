@@ -232,18 +232,29 @@
                             <th scope="col" class="px-6 py-3.5 font-semibold">Tingkat Masalah</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Catatan & Tindak Lanjut</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Tanggal</th>
-                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Ekspor</th>
+                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($rekaplist as $rekap)
+                            @php
+                                $studentName = $rekap->siswa?->nama_lengkap
+                                    ?? ($rekap->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan');
+                                $studentClass = $rekap->siswa?->{'Asal Kelas'}
+                                    ?? ($rekap->daftarSiswaWalas?->kelas ?? '-');
+                                $noteDate = $rekap->jadwal?->selesai_pada
+                                    ? \Illuminate\Support\Carbon::parse($rekap->jadwal->selesai_pada)->format('d-m-Y H:i')
+                                    : ($rekap->jadwal?->jadwal_konseling
+                                        ? \Illuminate\Support\Carbon::parse($rekap->jadwal->jadwal_konseling)->format('d-m-Y H:i')
+                                        : $rekap->created_at?->format('d-m-Y H:i') ?? '-');
+                            @endphp
                             <tr class="align-middle transition hover:bg-amber-50/40">
                                 <td class="px-6 py-4">
                                     <div class="font-semibold text-[#111111]">
-                                        {{ $rekap->siswa?->nama_lengkap ?? ($rekap->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan') }}
+                                        {{ $studentName }}
                                     </div>
                                     <div class="text-xs text-gray-400">
-                                        {{ $rekap->siswa?->{'Asal Kelas'} ?? ($rekap->daftarSiswaWalas?->kelas ?? '-') }}
+                                        {{ $studentClass }}
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
@@ -267,6 +278,19 @@
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-4">
                                     <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                            data-note-detail
+                                            data-student="{{ $studentName }}"
+                                            data-class="{{ $studentClass }}"
+                                            data-level="{{ ucfirst($rekap->tingkat_masalah) }}"
+                                            data-note="{{ $rekap->catatan }}"
+                                            data-follow-up="{{ $rekap->tindak_lanjut ?: 'Belum ada tindak lanjut' }}"
+                                            data-date="{{ $noteDate }}"
+                                            data-type="{{ $rekap->jadwal ? 'Catatan sesi konseling' : 'Catatan mandiri' }}"
+                                            class="inline-flex items-center gap-1 rounded-lg border border-[#111111] bg-[#111111] px-2.5 py-1.5 text-xs font-bold text-[#FFD600] transition hover:bg-[#232326]"
+                                            aria-haspopup="dialog">
+                                            Detail
+                                        </button>
                                         <a href="{{ route('rekap_konseling.export.single.csv', $rekap->id) }}"
                                             class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
                                             title="Ekspor CSV catatan ini">
@@ -295,7 +319,92 @@
                 {{ $rekaplist->links() }}
             </div>
         </div>
+
+        <dialog id="note-detail-dialog"
+            class="w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-gray-200 bg-white p-0 shadow-xl backdrop:bg-black/50"
+            aria-labelledby="note-detail-title">
+            <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4">
+                <div>
+                    <h2 id="note-detail-title" class="text-lg font-bold text-[#111111]">Detail Catatan Konseling</h2>
+                    <p id="note-detail-type" class="mt-1 text-xs text-gray-500"></p>
+                </div>
+                <button type="button" data-close-note-detail
+                    class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                    aria-label="Tutup detail catatan">
+                    Tutup
+                </button>
+            </div>
+
+            <div class="space-y-5 px-6 py-5">
+                <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="rounded-xl bg-[#F9FAFB] p-4">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Siswa</dt>
+                        <dd id="note-detail-student" class="mt-1 font-semibold text-[#111111]"></dd>
+                    </div>
+                    <div class="rounded-xl bg-[#F9FAFB] p-4">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Kelas</dt>
+                        <dd id="note-detail-class" class="mt-1 font-semibold text-[#111111]"></dd>
+                    </div>
+                    <div class="rounded-xl bg-[#F9FAFB] p-4">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tingkat Masalah</dt>
+                        <dd id="note-detail-level" class="mt-1 font-semibold text-[#111111]"></dd>
+                    </div>
+                    <div class="rounded-xl bg-[#F9FAFB] p-4">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tanggal</dt>
+                        <dd id="note-detail-date" class="mt-1 font-semibold text-[#111111]"></dd>
+                    </div>
+                </dl>
+
+                <div>
+                    <h3 class="text-sm font-bold text-[#111111]">Catatan Konseling</h3>
+                    <p id="note-detail-note"
+                        class="mt-2 whitespace-pre-wrap rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-sm leading-relaxed text-gray-700"></p>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-bold text-[#111111]">Tindak Lanjut</h3>
+                    <p id="note-detail-follow-up"
+                        class="mt-2 whitespace-pre-wrap rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-sm leading-relaxed text-gray-700"></p>
+                </div>
+            </div>
+        </dialog>
     </main>
+
+    <script>
+        const noteDetailDialog = document.getElementById('note-detail-dialog');
+        const noteDetailFields = {
+            student: document.getElementById('note-detail-student'),
+            class: document.getElementById('note-detail-class'),
+            level: document.getElementById('note-detail-level'),
+            note: document.getElementById('note-detail-note'),
+            followUp: document.getElementById('note-detail-follow-up'),
+            date: document.getElementById('note-detail-date'),
+            type: document.getElementById('note-detail-type'),
+        };
+
+        document.querySelectorAll('[data-note-detail]').forEach((button) => {
+            button.addEventListener('click', () => {
+                noteDetailFields.student.textContent = button.dataset.student;
+                noteDetailFields.class.textContent = button.dataset.class;
+                noteDetailFields.level.textContent = button.dataset.level;
+                noteDetailFields.note.textContent = button.dataset.note;
+                noteDetailFields.followUp.textContent = button.dataset.followUp;
+                noteDetailFields.date.textContent = button.dataset.date;
+                noteDetailFields.type.textContent = button.dataset.type;
+                noteDetailDialog.showModal();
+            });
+        });
+
+        document.querySelector('[data-close-note-detail]').addEventListener('click', () => {
+            noteDetailDialog.close();
+        });
+
+        noteDetailDialog.addEventListener('click', (event) => {
+            if (event.target === noteDetailDialog) {
+                noteDetailDialog.close();
+            }
+        });
+    </script>
 </body>
 
 </html>
