@@ -14,37 +14,37 @@
     <!-- Tombol Mobile Sidebar -->
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
-        class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
+        class="ms-3 mt-3 inline-flex rounded-lg bg-[#111111] p-2 text-sm font-medium text-white hover:bg-[#222222] focus:outline-none focus:ring-4 focus:ring-amber-300 sm:hidden">
         <span class="sr-only">Buka sidebar</span>
-        <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-            fill="none" viewBox="0 0 24 24">
+        <svg class="h-6 w-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+            viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
         </svg>
     </button>
 
     <!-- Sidebar Guru BP/BK -->
     <aside id="logo-sidebar"
-        class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
+        class="fixed top-0 left-0 z-40 flex h-full w-64 -translate-x-full flex-col justify-between border-e border-[#232326] bg-[#0B0B0C] text-white transition-transform sm:translate-x-0"
         aria-label="Bilah navigasi samping">
-        <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
+        <div class="flex h-full flex-col justify-between overflow-y-auto px-3 py-4">
             <div>
-                <a href="{{ route('dashboard_bk') }}" class="flex items-center ps-2.5 mb-6">
-                    <div class="bg-[#FFD600] text-[#111111] p-1.5 rounded-lg me-3">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                <a href="{{ route('dashboard_bk') }}" class="mb-6 flex items-center ps-2.5">
+                    <div class="me-3 rounded-lg bg-[#FFD600] p-1.5 text-[#111111]">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                             xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
                             </path>
                         </svg>
                     </div>
-                    <span class="self-center text-lg font-bold tracking-wide whitespace-nowrap text-white">Konseling
+                    <span class="self-center whitespace-nowrap text-lg font-bold tracking-wide text-white">Konseling
                         BP</span>
                 </a>
 
                 <ul class="space-y-2 font-medium">
                     <li>
                         <a href="{{ route('dashboard_bk') }}"
-                            class="flex items-center px-3 py-2.5 text-neutral-300 rounded-lg hover:bg-[#1C1C1F] hover:text-white transition group">
+                            class="group flex items-center rounded-lg px-3 py-2.5 text-neutral-300 transition hover:bg-[#1C1C1F] hover:text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                 class="bi bi-house" viewBox="0 0 16 16">
                                 <path
@@ -55,20 +55,20 @@
                     </li>
                     <li>
                         <a href="{{ route('inbox') }}"
-                            class="flex items-center px-3 py-2.5 text-neutral-300 rounded-lg hover:bg-[#1C1C1F] hover:text-white transition group">
+                            class="group flex items-center rounded-lg px-3 py-2.5 text-neutral-300 transition hover:bg-[#1C1C1F] hover:text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                 class="bi bi-envelope" viewBox="0 0 16 16">
                                 <path
                                     d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                             </svg>
-                            <span class="flex-1 ms-3 whitespace-nowrap">Kotak Masuk</span>
+                            <span class="ms-3 flex-1 whitespace-nowrap">Kotak Masuk</span>
                             <span
-                                class="inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-bold text-white bg-[#FF4D2D] rounded-full">{{ $inboxCount }}</span>
+                                class="ms-2 inline-flex items-center justify-center rounded-full bg-[#FF4D2D] px-2 py-0.5 text-xs font-bold text-white">{{ $inboxCount }}</span>
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('rekap_konseling') }}"
-                            class="flex items-center px-3 py-2.5 text-[#111111] bg-[#FFD600] font-semibold rounded-lg group">
+                            class="group flex items-center rounded-lg bg-[#FFD600] px-3 py-2.5 font-semibold text-[#111111]">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                 class="bi bi-journal-text" viewBox="0 0 16 16">
                                 <path
@@ -78,33 +78,34 @@
                                 <path
                                     d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z" />
                             </svg>
-                            <span class="flex-1 ms-3 whitespace-nowrap">Rekap Konseling</span>
+                            <span class="ms-3 flex-1 whitespace-nowrap">Rekap Konseling</span>
                         </a>
                     </li>
                 </ul>
             </div>
 
             <!-- Bagian Profil & Logout di bawah Sidebar -->
-            <div class="pt-4 border-t border-[#232326] space-y-3">
+            <div class="space-y-3 border-t border-[#232326] pt-4">
                 <div class="flex items-center gap-3 px-2">
                     <div class="overflow-hidden">
-                        <div class="text-xs font-semibold text-white truncate">
-                            {{ $guruBp->nama_lengkap ?? (auth()->user()->name ?? '') }}</div>
-                        <div class="text-[10px] text-neutral-400 truncate">Guru BP</div>
+                        <div class="truncate text-xs font-semibold text-white">
+                            {{ $guruBp->nama_lengkap ?? (auth()->user()->name ?? '') }}
+                        </div>
+                        <div class="truncate text-[10px] text-neutral-400">Guru BP</div>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"
-                        class="w-full flex items-center px-3 py-2 text-[#FF6B35] rounded-lg hover:bg-[#1C1C1F] transition group">
-                        <svg class="shrink-0 w-5 h-5 text-[#FF6B35] transition duration-75 group-hover:text-[#FF4D2D]"
-                            aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            fill="none" viewBox="0 0 24 24">
+                        class="group flex w-full items-center rounded-lg px-3 py-2 text-[#FF6B35] transition hover:bg-[#1C1C1F]">
+                        <svg class="h-5 w-5 shrink-0 text-[#FF6B35] transition duration-75 group-hover:text-[#FF4D2D]"
+                            aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+                            viewBox="0 0 24 24">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
+                        <span class="ms-3 whitespace-nowrap text-xs font-medium">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -112,21 +113,23 @@
     </aside>
 
     <!-- Content Area -->
-    <div class="p-6 sm:ml-64 space-y-5">
+    <div class="space-y-5 p-6 sm:ml-64">
         <!-- Header Atas -->
         <div
-            class="flex flex-wrap justify-between items-center gap-4 bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm">
+            class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#232326] bg-[#111111] p-5 text-white shadow-sm">
             <div>
                 <h1 class="text-xl font-bold text-white">Buat Catatan Konseling</h1>
-                <p class="text-xs text-neutral-400 mt-1">Dokumentasikan hasil sesi konseling siswa. Identitas Guru BP dan
+                <p class="mt-1 text-xs text-neutral-400">Dokumentasikan hasil sesi konseling siswa. Identitas Guru BP
+                    dan
                     waktu pencatatan terisi otomatis.</p>
             </div>
 
             <!-- Profil Guru BK (Header) -->
             <div class="flex items-center gap-3">
-                <div class="text-right hidden sm:block">
+                <div class="hidden text-right sm:block">
                     <div class="text-sm font-semibold text-white">
-                        {{ $guruBp->nama_lengkap ?? (auth()->user()->name ?? 'Guru BP') }}</div>
+                        {{ $guruBp->nama_lengkap ?? (auth()->user()->name ?? 'Guru BP') }}
+                    </div>
                     <div class="text-xs text-[#FFD600]">Guru BP Tingkat {{ $guruBp->tingkat ?? 'belum diatur' }}</div>
                 </div>
             </div>
@@ -135,8 +138,8 @@
         <!-- Bar Aksi Tombol Kembali -->
         <div class="flex items-center justify-between">
             <a href="{{ route('rekap_konseling') }}"
-                class="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-[#111111] shadow-sm hover:bg-amber-50 hover:border-[#FFD600] transition">
-                <svg class="w-4 h-4 text-[#111111]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-bold text-[#111111] shadow-sm transition hover:border-[#FFD600] hover:bg-amber-50">
+                <svg class="h-4 w-4 text-[#111111]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
                 <span>Kembali ke Rekap Konseling</span>
@@ -144,7 +147,7 @@
         </div>
 
         @if (session('success'))
-            <div class="rounded-xl bg-amber-50 border border-[#FFD600] p-4 text-sm font-medium text-[#111111]"
+            <div class="rounded-xl border border-[#FFD600] bg-amber-50 p-4 text-sm font-medium text-[#111111]"
                 role="status">
                 {{ session('success') }}
             </div>
@@ -152,19 +155,19 @@
 
         <!-- Form Card Full Width -->
         <section class="w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <div class="border-b border-gray-200 bg-[#F9FAFB] px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center justify-between gap-4 border-b border-gray-200 bg-[#F9FAFB] px-6 py-4">
                 <div>
                     <h2 class="text-base font-bold text-[#111111]">Form Dokumentasi Konseling</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Lengkapi data siswa, tingkat masalah, serta ringkasan sesi
+                    <p class="mt-0.5 text-xs text-gray-500">Lengkapi data siswa, tingkat masalah, serta ringkasan sesi
                         atau rencana tindak lanjut.</p>
                 </div>
                 <span
-                    class="hidden sm:inline-flex items-center rounded-full bg-amber-100 border border-[#FFD600] px-3 py-1 text-xs font-semibold text-[#111111]">
+                    class="hidden items-center rounded-full border border-[#FFD600] bg-amber-100 px-3 py-1 text-xs font-semibold text-[#111111] sm:inline-flex">
                     Tingkat {{ $guruBp->tingkat ?? '-' }}
                 </span>
             </div>
 
-            <form method="POST" action="{{ route('store_catatan_konseling') }}" class="space-y-5 p-6">
+            <form method="POST" action="{{ route('store_catatan_konseling') }}" class="space-y-6 p-6">
                 @csrf
 
                 <!-- Baris 1: Siswa & Tingkat Masalah -->
@@ -176,14 +179,14 @@
                         <div class="mb-2 flex gap-2">
                             <input id="student-search" type="search" placeholder="Cari nama atau kelas siswa..."
                                 aria-label="Cari siswa di daftar catatan"
-                                class="w-full rounded-lg border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600]">
+                                class="w-full rounded-xl border-gray-300 text-sm focus:border-[#111111] focus:ring-[#FFD600]">
                             <button id="filter-students" type="button"
-                                class="shrink-0 rounded-lg bg-[#111111] px-4 py-2 text-sm font-bold text-[#FFD600] hover:bg-[#222222]">
+                                class="shrink-0 rounded-xl bg-[#111111] px-4 py-2 text-sm font-bold text-[#FFD600] transition hover:bg-[#222222]">
                                 Cari
                             </button>
                         </div>
                         <select id="target_siswa" name="target_siswa" required
-                            class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                             <option value="">Pilih siswa</option>
                             @foreach ($studentOptions as $student)
                                 <option value="{{ $student['value'] }}" @selected($selectedStudent === $student['value'])>
@@ -204,7 +207,7 @@
                             Tingkat Masalah <span class="text-[#FF4D2D]">*</span>
                         </label>
                         <select id="tingkat_masalah" name="tingkat_masalah" required
-                            class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                            class="w-full rounded-xl border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
                             <option value="">Pilih tingkat masalah</option>
                             @foreach (['rendah', 'sedang', 'tinggi'] as $tingkat)
                                 <option value="{{ $tingkat }}" @selected(old('tingkat_masalah') === $tingkat)>
@@ -217,13 +220,13 @@
                 </div>
 
                 <!-- Baris 2: Tautan Sesi Konseling (Opsional) -->
-                <div>
+                <div class="rounded-xl border border-gray-200 bg-[#F9FAFB] p-4">
                     <label for="id_jadwal_konseling" class="mb-1.5 block text-sm font-semibold text-[#111111]">
                         Sesi Konseling <span class="text-xs font-normal text-gray-500">(opsional)</span>
                     </label>
                     <select id="id_jadwal_konseling" name="id_jadwal_konseling"
-                        class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
-                        <option value="">                        Catatan mandiri tanpa hubungan ke sesi</option>
+                        class="w-full rounded-xl border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
+                        <option value="">Catatan mandiri tanpa hubungan ke sesi</option>
                         @foreach ($completedSessions as $session)
                             <option value="{{ $session['id'] }}" @selected((string) $selectedSession === (string) $session['id'])>
                                 {{ $session['name'] }} - {{ $session['class'] }} |
@@ -232,42 +235,56 @@
                         @endforeach
                     </select>
                     <x-input-error :messages="$errors->get('id_jadwal_konseling')" class="mt-1.5" />
-                    <p class="mt-1.5 text-xs text-gray-500">
+                    <p class="mt-2 text-xs text-gray-500">
                         Hanya sesi yang sudah ditandai selesai oleh Guru BP yang muncul di sini. Biarkan kosong untuk
                         membuat catatan mandiri tanpa hubungan ke jadwal.
                     </p>
                 </div>
 
-                <!-- Baris 3: Catatan Konseling -->
-                <div>
-                    <label for="catatan" class="mb-1.5 block text-sm font-semibold text-[#111111]">
-                        Catatan Konseling <span class="text-[#FF4D2D]">*</span>
-                    </label>
-                    <textarea id="catatan" name="catatan" rows="5" required
-                        class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] placeholder-gray-400 focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]"
-                        placeholder="Tuliskan dokumentasi hasil sesi konseling...">{{ old('catatan') }}</textarea>
-                    <x-input-error :messages="$errors->get('catatan')" class="mt-1.5" />
-                </div>
+                <!-- Blok Input Catatan & Tindak Lanjut -->
+                <div class="space-y-4 rounded-2xl border border-gray-200 bg-[#F9FAFB] p-4 sm:p-5">
+                    <!-- Catatan Konseling (Wajib) -->
+                    <div>
+                        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                            <label for="catatan" class="text-sm font-bold text-[#111111]">
+                                Catatan Konseling <span class="text-[#FF4D2D]">*</span>
+                            </label>
+                            <span class="text-xs text-gray-500">Ringkasan inti permasalahan, diskusi, dan hasil
+                                sesi</span>
+                        </div>
+                        <textarea id="catatan" name="catatan" rows="6" required
+                            class="w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-sm leading-relaxed text-[#111111] placeholder-gray-400 shadow-2xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]"
+                            placeholder="Tuliskan dokumentasi hasil sesi konseling secara jelas dan ringkas...">{{ old('catatan') }}</textarea>
+                        <div class="mt-1.5 flex items-center justify-between gap-2">
+                            <x-input-error :messages="$errors->get('catatan')" />
+                            <span id="catatan-counter" class="ms-auto text-[11px] text-gray-400">0 karakter</span>
+                        </div>
+                    </div>
 
-                <!-- Baris 4: Tindak Lanjut -->
-                <div>
-                    <label for="tindak_lanjut" class="mb-1.5 block text-sm font-semibold text-[#111111]">
-                        Tindak Lanjut <span class="text-xs font-normal text-gray-500">(opsional)</span>
-                    </label>
-                    <textarea id="tindak_lanjut" name="tindak_lanjut" rows="3"
-                        class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] placeholder-gray-400 focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]"
-                        placeholder="Rencana atau tindakan lanjutan...">{{ old('tindak_lanjut') }}</textarea>
-                    <x-input-error :messages="$errors->get('tindak_lanjut')" class="mt-1.5" />
+                    <!-- Tindak Lanjut (Opsional) -->
+                    <div class="border-t border-gray-200 pt-4">
+                        <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                            <label for="tindak_lanjut" class="text-sm font-semibold text-[#111111]">
+                                Tindak Lanjut <span class="text-xs font-normal text-gray-500">(opsional)</span>
+                            </label>
+                            <span class="text-xs text-gray-500">Langkah lanjutan, pemantauan, atau jadwal pertemuan
+                                berikutnya</span>
+                        </div>
+                        <textarea id="tindak_lanjut" name="tindak_lanjut" rows="3"
+                            class="w-full rounded-xl border-gray-300 bg-white px-4 py-3 text-sm leading-relaxed text-[#111111] placeholder-gray-400 shadow-2xs focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]"
+                            placeholder="Contoh: Pemantauan kehadiran selama 2 minggu atau koordinasi dengan wali kelas...">{{ old('tindak_lanjut') }}</textarea>
+                        <x-input-error :messages="$errors->get('tindak_lanjut')" class="mt-1.5" />
+                    </div>
                 </div>
 
                 <!-- Tombol Aksi -->
                 <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 pt-5">
                     <a href="{{ route('rekap_konseling') }}"
-                        class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-[#F4F5F7] transition">
+                        class="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-[#F4F5F7]">
                         Batal
                     </a>
                     <button type="submit" @disabled($studentOptions->isEmpty())
-                        class="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50 transition shadow-sm">
+                        class="rounded-xl bg-[#111111] px-5 py-2.5 text-sm font-bold text-[#FFD600] shadow-sm transition hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50">
                         Simpan Catatan
                     </button>
                 </div>
@@ -302,6 +319,17 @@
                 filterStudentOptions();
             }
         });
+
+        const catatanInput = document.getElementById('catatan');
+        const catatanCounter = document.getElementById('catatan-counter');
+
+        function updateCatatanCounter() {
+            const length = catatanInput.value.length;
+            catatanCounter.textContent = `${length} karakter`;
+        }
+
+        updateCatatanCounter();
+        catatanInput.addEventListener('input', updateCatatanCounter);
     </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>
