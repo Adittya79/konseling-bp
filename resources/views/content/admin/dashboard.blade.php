@@ -430,7 +430,7 @@
         <section class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div
                 class="flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <h2 class="font-bold text-[#111111]">Pengajuan Konseling Siswa</h2>
+                <h2 class="font-bold text-[#111111]">Pengajuan Konseling Siswa &amp; Wali Kelas</h2>
                 <form method="GET" action="{{ route('admin.dashboard') }}"
                     class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
                     <input type="hidden" name="user_search" value="{{ $userSearch }}">
@@ -466,6 +466,7 @@
                         <tr>
                             <th class="px-6 py-3 font-semibold">Nama Siswa</th>
                             <th class="px-6 py-3 font-semibold">Kelas</th>
+                            <th class="px-6 py-3 font-semibold">Sumber</th>
                             <th class="px-6 py-3 font-semibold">Kategori</th>
                             <th class="px-6 py-3 font-semibold">Tanggal</th>
                             <th class="px-6 py-3 font-semibold">Alasan</th>
@@ -476,35 +477,26 @@
                         @forelse ($bookings as $booking)
                             <tr class="hover:bg-amber-50/40 transition">
                                 <td class="px-6 py-4 font-semibold text-[#111111]">
-                                    {{ $booking->siswa?->nama_lengkap ?? 'Siswa tidak ditemukan' }}
+                                    {{ $booking['student_name'] }}
                                 </td>
-                                <td class="px-6 py-4 text-gray-700">{{ $booking->siswa?->{'Asal Kelas'} ?? '-' }}</td>
+                                <td class="px-6 py-4 text-gray-700">{{ $booking['class'] }}</td>
+                                <td class="px-6 py-4 text-gray-700">{{ $booking['source'] }}</td>
                                 <td class="px-6 py-4 text-gray-700">
-                                    {{ match ($booking->kategori) {
-                                        'individu' => 'Individu',
-                                        'kelompok' => 'Kelompok',
-                                        'karir' => 'Karier',
-                                        default => 'Tidak ditentukan',
-                                    } }}</td>
+                                    {{ $booking['category'] }}</td>
                                 <td class="px-6 py-4 text-gray-700">
-                                    {{ $booking->jadwal?->jadwal_konseling ? \Illuminate\Support\Carbon::parse($booking->jadwal->jadwal_konseling)->format('d-m-Y H:i') : 'Belum dijadwalkan' }}
+                                    {{ $booking['date'] ? \Illuminate\Support\Carbon::parse($booking['date'])->format('d-m-Y H:i') : 'Belum dijadwalkan' }}
                                 </td>
-                                <td class="px-6 py-4 text-gray-700">{{ $booking->alasan }}</td>
+                                <td class="px-6 py-4 text-gray-700">{{ $booking['reason'] }}</td>
                                 <td class="px-6 py-4">
                                     <span
                                         class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#111111]">
-                                        {{ match ($booking->status) {
-                                            'pending' => 'Menunggu',
-                                            'approved' => 'Diterima',
-                                            'rejected' => 'Ditolak',
-                                            default => 'Tidak diketahui',
-                                        } }}
+                                        {{ $booking['status'] }}
                                     </span>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada pengajuan
+                                <td colspan="7" class="px-6 py-4 text-center text-gray-500">Belum ada pengajuan
                                     konseling.</td>
                             </tr>
                         @endforelse

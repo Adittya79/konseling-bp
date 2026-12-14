@@ -125,6 +125,7 @@
                 <th>Siswa</th>
                 <th>Kelas</th>
                 <th>Tingkat masalah</th>
+                <th>Alasan pengajuan / rujukan</th>
                 <th>Catatan konseling</th>
                 <th>Tindak lanjut</th>
                 <th>Tanggal sesi/catatan</th>
@@ -144,6 +145,7 @@
                     <td>{{ $rekap->siswa?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan' }}</td>
                     <td>{{ $rekap->siswa?->{'Asal Kelas'} ?? $rosterStudent?->kelas ?? '-' }}</td>
                     <td>{{ ucfirst($rekap->tingkat_masalah ?? '-') }}</td>
+                    <td class="notes">{{ $rekap->jadwal?->booking?->alasan ?? $rekap->jadwal?->rujukanWalas?->alasan ?? '-' }}</td>
                     <td class="notes">{{ $rekap->catatan }}</td>
                     <td class="notes">{{ $rekap->tindak_lanjut ?: 'Belum ada tindak lanjut' }}</td>
                     <td>{{ $date ? \Illuminate\Support\Carbon::parse($date)->format('d-m-Y H:i') : '-' }}</td>
@@ -152,7 +154,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8">Tidak ada data rekap konseling pada penyaringan ini.</td>
+                    <td colspan="9">Tidak ada data rekap konseling pada penyaringan ini.</td>
                 </tr>
             @endforelse
         </tbody>

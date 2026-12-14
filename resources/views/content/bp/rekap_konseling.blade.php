@@ -230,6 +230,7 @@
                         <tr>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Siswa & Kelas</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Tingkat Masalah</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Alasan Pengajuan / Rujukan</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Catatan & Tindak Lanjut</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Tanggal</th>
                             <th scope="col" class="px-6 py-3.5 text-center font-semibold">Aksi</th>
@@ -242,6 +243,12 @@
                                     ?? ($rekap->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan');
                                 $studentClass = $rekap->siswa?->{'Asal Kelas'}
                                     ?? ($rekap->daftarSiswaWalas?->kelas ?? '-');
+                                $submissionReason = $rekap->jadwal?->booking?->alasan
+                                    ?? $rekap->jadwal?->rujukanWalas?->alasan
+                                    ?? '-';
+                                $submissionSource = $rekap->jadwal?->booking
+                                    ? 'Pengajuan siswa'
+                                    : ($rekap->jadwal?->rujukanWalas ? 'Rujukan wali kelas' : 'Catatan mandiri');
                                 $noteDate = $rekap->jadwal?->selesai_pada
                                     ? \Illuminate\Support\Carbon::parse($rekap->jadwal->selesai_pada)->format('d-m-Y H:i')
                                     : ($rekap->jadwal?->jadwal_konseling
@@ -263,6 +270,10 @@
                                         {{ ucfirst($rekap->tingkat_masalah) }}
                                     </span>
                                 </td>
+                                <td class="max-w-xs px-6 py-4">
+                                    <span class="font-semibold text-[#111111]">{{ $submissionReason }}</span>
+                                    <div class="text-xs text-gray-400">{{ $submissionSource }}</div>
+                                </td>
                                 <td class="px-6 py-4">
                                     <span class="font-semibold text-[#111111]">{{ $rekap->catatan }}</span>
                                     <div class="text-xs text-gray-400">
@@ -283,6 +294,8 @@
                                             data-student="{{ $studentName }}"
                                             data-class="{{ $studentClass }}"
                                             data-level="{{ ucfirst($rekap->tingkat_masalah) }}"
+                                            data-reason="{{ $submissionReason }}"
+                                            data-source="{{ $submissionSource }}"
                                             data-note="{{ $rekap->catatan }}"
                                             data-follow-up="{{ $rekap->tindak_lanjut ?: 'Belum ada tindak lanjut' }}"
                                             data-date="{{ $noteDate }}"
@@ -307,7 +320,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-6 text-center text-gray-500">
+                                <td colspan="6" class="px-6 py-6 text-center text-gray-500">
                                     Tidak ada data rekap konseling.
                                 </td>
                             </tr>
@@ -356,6 +369,13 @@
                 </dl>
 
                 <div>
+                    <h3 class="text-sm font-bold text-[#111111]">Alasan Pengajuan / Rujukan</h3>
+                    <p id="note-detail-reason"
+                        class="mt-2 whitespace-pre-wrap rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-sm leading-relaxed text-gray-700"></p>
+                    <p id="note-detail-source" class="mt-1 text-xs text-gray-500"></p>
+                </div>
+
+                <div>
                     <h3 class="text-sm font-bold text-[#111111]">Catatan Konseling</h3>
                     <p id="note-detail-note"
                         class="mt-2 whitespace-pre-wrap rounded-xl border border-gray-200 bg-[#F9FAFB] p-4 text-sm leading-relaxed text-gray-700"></p>
@@ -380,6 +400,8 @@
             followUp: document.getElementById('note-detail-follow-up'),
             date: document.getElementById('note-detail-date'),
             type: document.getElementById('note-detail-type'),
+            reason: document.getElementById('note-detail-reason'),
+            source: document.getElementById('note-detail-source'),
         };
 
         document.querySelectorAll('[data-note-detail]').forEach((button) => {
@@ -391,6 +413,8 @@
                 noteDetailFields.followUp.textContent = button.dataset.followUp;
                 noteDetailFields.date.textContent = button.dataset.date;
                 noteDetailFields.type.textContent = button.dataset.type;
+                noteDetailFields.reason.textContent = button.dataset.reason;
+                noteDetailFields.source.textContent = button.dataset.source;
                 noteDetailDialog.showModal();
             });
         });

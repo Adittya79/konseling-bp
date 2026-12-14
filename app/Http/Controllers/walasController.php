@@ -143,29 +143,6 @@ class walasController extends Controller
         return view('content.walas.daftar_siswa', compact('walas', 'kelas', 'daftarSiswa', 'search'));
     }
 
-    public function updateSiswa(Request $request, int $id)
-    {
-        $validatedData = $request->validate([
-            'nama_siswa' => ['required', 'string', 'max:255'],
-            'no_hp_siswa' => ['required', 'string', 'max:50'],
-            'no_hp_orang_tua' => ['required', 'string', 'max:50'],
-            'nis' => [
-                'nullable',
-                'string',
-                'max:50',
-                Rule::unique('table_kontak_walas', 'nis')->ignore($id),
-            ],
-        ]);
-
-        $walas = Walas::findOrFail($request->user()->getKey());
-        $student = DaftarSiswaWalas::where('id_walas', $walas->id)
-            ->where('kelas', $walas->kelas_yang_diwalikelasi)
-            ->findOrFail($id);
-        $student->update($validatedData);
-
-        return back()->with('success', 'Data siswa berhasil diperbarui.');
-    }
-
     public function destroySiswa(Request $request, int $id)
     {
         $walas = Walas::findOrFail($request->user()->getKey());

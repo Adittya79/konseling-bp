@@ -243,6 +243,7 @@ class GuruBpController extends Controller
                 'Sumber siswa',
                 'Tanggal sesi/catatan',
                 'Tingkat masalah',
+                'Alasan pengajuan / rujukan',
                 'Catatan konseling',
                 'Tindak lanjut',
                 'No. HP siswa',
@@ -293,6 +294,7 @@ class GuruBpController extends Controller
             $note->siswa ? 'Akun siswa' : ($rosterStudent ? 'Daftar siswa wali kelas' : ''),
             $date ? Carbon::parse($date)->format('Y-m-d H:i:s') : '',
             $note->tingkat_masalah ?? '',
+            $note->jadwal?->booking?->alasan ?? $note->jadwal?->rujukanWalas?->alasan ?? '',
             $note->catatan ?? '',
             $note->tindak_lanjut ?? '',
             $note->siswa?->no_wa ?? $rosterStudent?->no_hp_siswa ?? '',
@@ -710,7 +712,12 @@ class GuruBpController extends Controller
         string $periodDate
     ): Builder {
         $periodBounds = $this->periodBounds($period, $periodDate);
-        $query = CatatanKonseling::with(['siswa', 'daftarSiswaWalas', 'jadwal'])
+        $query = CatatanKonseling::with([
+            'siswa',
+            'daftarSiswaWalas',
+            'jadwal.booking',
+            'jadwal.rujukanWalas',
+        ])
             ->where('id_guru_bp', $guruBp->id);
 
         if ($search !== '') {
@@ -760,6 +767,12 @@ class GuruBpController extends Controller
                 ->orWhereHas('daftarSiswaWalas', function (Builder $studentQuery) use ($like): void {
                     $studentQuery->where('nama_siswa', 'like', $like)
                         ->orWhere('kelas', 'like', $like);
+                })
+                ->orWhereHas('jadwal.booking', function (Builder $bookingQuery) use ($like): void {
+                    $bookingQuery->where('alasan', 'like', $like);
+                })
+                ->orWhereHas('jadwal.rujukanWalas', function (Builder $referralQuery) use ($like): void {
+                    $referralQuery->where('alasan', 'like', $like);
                 });
         });
     }

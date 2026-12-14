@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\BookMandiri;
 use App\Models\CatatanKonseling;
+use App\Models\DaftarSiswaWalas;
 use App\Models\GuruBp;
 use App\Models\JadwalKonseling;
 use App\Models\RoleAccount;
+use App\Models\RujukanWalas;
 use App\Models\siswa;
 use App\Models\User;
 use App\Models\Walas;
@@ -117,6 +119,55 @@ class AdminRoleTest extends TestCase
             ->assertOk()
             ->assertSee('Membutuhkan bimbingan')
             ->assertDontSee('Unrelated appointment');
+    }
+
+    public function test_admin_dashboard_lists_student_and_walas_submissions(): void
+    {
+        $admin = User::create([
+            'name' => 'Submission Admin',
+            'email' => 'submission-admin@example.test',
+            'password' => 'AdminPass12345',
+            'role' => 'admin',
+        ]);
+        $student = siswa::create([
+            'nama_lengkap' => 'Student Submission',
+            'email' => 'student-submission@example.test',
+            'password' => bcrypt('password'),
+            'Asal Kelas' => 'X-1',
+        ]);
+        BookMandiri::create([
+            'id_siswa' => $student->id,
+            'kategori' => 'individu',
+            'alasan' => 'Alasan pengajuan siswa',
+            'status' => 'pending',
+        ]);
+        $wali = Walas::create([
+            'nama_lengkap' => 'Referral Wali',
+            'email' => 'referral-wali@example.test',
+            'password' => bcrypt('password'),
+            'Kelas Yang Di Walikelasi' => 'X-1',
+        ]);
+        $rosterStudent = DaftarSiswaWalas::create([
+            'id_walas' => $wali->id,
+            'nama_siswa' => 'Referred Student',
+            'kelas' => 'X-1',
+            'no_hp_orang_tua' => '08123456789',
+        ]);
+        RujukanWalas::create([
+            'id_walas' => $wali->id,
+            'id_daftar_siswa_walas' => $rosterStudent->id,
+            'alasan' => 'Alasan rujukan wali kelas',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs(RoleAccount::fromRole('admin', (object) $admin->getAttributes()))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Pengajuan Konseling Siswa & Wali Kelas')
+            ->assertSee('Pengajuan siswa')
+            ->assertSee('Rujukan wali kelas')
+            ->assertSee('Alasan pengajuan siswa')
+            ->assertSee('Alasan rujukan wali kelas');
     }
 
     public function test_admin_report_filters_completed_sessions_by_week_month_and_year(): void

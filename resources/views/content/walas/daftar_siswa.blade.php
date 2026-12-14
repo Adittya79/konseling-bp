@@ -124,7 +124,7 @@
             </div>
         @endif
 
-        <details class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" @if ($errors->hasAny(['nama_siswa', 'no_hp_siswa', 'no_hp_orang_tua', 'nis']) && !old('editing_student_id')) open @endif>
+        <details class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" @if ($errors->hasAny(['nama_siswa', 'no_hp_siswa', 'no_hp_orang_tua', 'nis'])) open @endif>
             <summary class="cursor-pointer font-bold text-[#111111]">Tambah siswa ke daftar kelas {{ $kelas }}
             </summary>
             <form method="POST" action="{{ route('walas.store_siswa') }}" class="mt-4 grid gap-4 md:grid-cols-2">
@@ -261,18 +261,7 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="flex items-center justify-center gap-2">
-                                        <!-- Tombol Buka Modal Edit -->
-                                        <button type="button" data-open-modal="modal-edit-siswa-{{ $siswa->id }}"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
-                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                            Ubah
-                                        </button>
-
-                                        <!-- Tombol Hapus -->
+                                    <div class="flex items-center justify-center">
                                         <form method="POST" action="{{ route('walas.destroy_siswa', $siswa->id) }}"
                                             onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa {{ $siswa->nama_siswa }} dari daftar kelas?');">
                                             @csrf
@@ -302,129 +291,6 @@
             <div class="px-6 py-4">{{ $daftarSiswa->links() }}</div>
         </section>
     </main>
-
-    <!-- Modal Pop-up Edit Siswa di Tengah -->
-    @foreach ($daftarSiswa as $siswa)
-        @php
-            $studentEditWasSubmitted = (string) old('editing_student_id') === (string) $siswa->id;
-        @endphp
-        <div id="modal-edit-siswa-{{ $siswa->id }}"
-            class="fixed inset-0 z-50 {{ $studentEditWasSubmitted ? 'flex' : 'hidden' }} items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
-            role="dialog" aria-modal="true" aria-labelledby="modal-title-siswa-{{ $siswa->id }}">
-            <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-                <!-- Header Modal -->
-                <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
-                    <div>
-                        <h3 id="modal-title-siswa-{{ $siswa->id }}" class="text-base font-bold">Ubah Data Siswa</h3>
-                        <p class="text-xs text-neutral-400">Perbarui informasi kontak atau NIS siswa kelas {{ $kelas }}.</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-edit-siswa-{{ $siswa->id }}"
-                        class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
-                        aria-label="Tutup modal">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Form Modal -->
-                <form method="POST" action="{{ route('walas.update_siswa', $siswa->id) }}" class="space-y-4 p-6">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="editing_student_id" value="{{ $siswa->id }}">
-
-                    @if ($studentEditWasSubmitted)
-                        <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                            <x-input-error :messages="$errors->all()" />
-                        </div>
-                    @endif
-
-                    <div>
-                        <label for="student-name-{{ $siswa->id }}"
-                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Nama Lengkap
-                            Siswa</label>
-                        <input id="student-name-{{ $siswa->id }}" name="nama_siswa"
-                            value="{{ $studentEditWasSubmitted ? old('nama_siswa') : $siswa->nama_siswa }}" required
-                            class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="student-phone-{{ $siswa->id }}"
-                                class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">No. HP
-                                Siswa</label>
-                            <input id="student-phone-{{ $siswa->id }}" name="no_hp_siswa"
-                                value="{{ $studentEditWasSubmitted ? old('no_hp_siswa') : $siswa->no_hp_siswa }}" required
-                                class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
-                        </div>
-                        <div>
-                            <label for="parent-phone-{{ $siswa->id }}"
-                                class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">No. HP Orang
-                                Tua</label>
-                            <input id="parent-phone-{{ $siswa->id }}" name="no_hp_orang_tua"
-                                value="{{ $studentEditWasSubmitted ? old('no_hp_orang_tua') : $siswa->no_hp_orang_tua }}"
-                                required
-                                class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="student-nis-{{ $siswa->id }}"
-                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">NIS
-                            (Opsional)</label>
-                        <input id="student-nis-{{ $siswa->id }}" name="nis"
-                            value="{{ $studentEditWasSubmitted ? old('nis') : $siswa->nis }}"
-                            class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2 border-t border-gray-200 pt-4">
-                        <button type="button" data-close-modal="modal-edit-siswa-{{ $siswa->id }}"
-                            class="rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition">
-                            Batal
-                        </button>
-                        <button type="submit"
-                            class="rounded-xl bg-[#FFD600] px-4 py-2 text-xs font-bold text-[#111111] hover:bg-amber-400 transition shadow-sm">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endforeach
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('[data-open-modal]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const modal = document.getElementById(btn.getAttribute('data-open-modal'));
-                    if (modal) {
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-                    }
-                });
-            });
-
-            document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const modal = document.getElementById(btn.getAttribute('data-close-modal'));
-                    if (modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                });
-            });
-
-            document.querySelectorAll('[role="dialog"]').forEach((modal) => {
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                });
-            });
-        });
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
 </body>
 

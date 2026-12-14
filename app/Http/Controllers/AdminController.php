@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -117,20 +118,75 @@ class AdminController extends Controller
             ) !== false)->values();
         }
 
-        $bookingsQuery = BookMandiri::with(['siswa', 'jadwal']);
-        if ($bookingSearch !== '') {
-            $like = '%'.$bookingSearch.'%';
-            $bookingsQuery->where(function (Builder $query) use ($like): void {
-                $query->where('kategori', 'like', $like)
-                    ->orWhere('alasan', 'like', $like)
-                    ->orWhere('status', 'like', $like)
-                    ->orWhereHas('siswa', function (Builder $studentQuery) use ($like): void {
-                        $studentQuery->where('nama_lengkap', 'like', $like)
-                            ->orWhere('Asal Kelas', 'like', $like);
-                    });
-            });
-        }
-        $bookings = $bookingsQuery->latest()->paginate(10)->withQueryString();
+        $bookings = BookMandiri::with(['siswa', 'jadwal'])
+            ->get()
+            ->map(fn (BookMandiri $booking): array => [
+                'student_name' => $booking->siswa?->nama_lengkap ?? 'Siswa tidak ditemukan',
+                'class' => $booking->siswa?->{'Asal Kelas'} ?? '-',
+                'source' => 'Pengajuan siswa',
+                'category' => match ($booking->kategori) {
+                    'individu' => 'Individu',
+                    'kelompok' => 'Kelompok',
+                    'karir' => 'Karier',
+                    default => 'Tidak ditentukan',
+                },
+                'date' => $booking->jadwal?->jadwal_konseling,
+                'reason' => $booking->alasan,
+                'status' => match ($booking->status) {
+                    'pending' => 'Menunggu',
+                    'approved' => 'Diterima',
+                    'rejected' => 'Ditolak',
+                    default => 'Tidak diketahui',
+                },
+                'created_at' => $booking->created_at,
+            ]);
+        $referrals = RujukanWalas::with(['daftarSiswaWalas', 'jadwal'])
+            ->get()
+            ->map(fn (RujukanWalas $referral): array => [
+                'student_name' => $referral->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan',
+                'class' => $referral->daftarSiswaWalas?->kelas ?? '-',
+                'source' => 'Rujukan wali kelas',
+                'category' => 'Rujukan wali kelas',
+                'date' => $referral->jadwal?->jadwal_konseling,
+                'reason' => $referral->alasan,
+                'status' => match ($referral->status) {
+                    'pending' => 'Menunggu',
+                    'approved' => 'Diterima',
+                    'rejected' => 'Ditolak',
+                    default => 'Tidak diketahui',
+                },
+                'created_at' => $referral->created_at,
+            ]);
+        $submissions = $bookings
+            ->concat($referrals)
+            ->when($bookingSearch !== '', function (Collection $submissions) use ($bookingSearch): Collection {
+                $search = strtolower($bookingSearch);
+
+                return $submissions->filter(fn (array $submission): bool => str_contains(
+                    strtolower(implode(' ', array_filter([
+                        $submission['student_name'],
+                        $submission['class'],
+                        $submission['source'],
+                        $submission['category'],
+                        $submission['reason'],
+                        $submission['status'],
+                    ]))),
+                    $search
+                ))->values();
+            })
+            ->sortByDesc(fn (array $submission): int => $submission['created_at']?->getTimestamp() ?? 0)
+            ->values();
+        $page = max((int) request()->integer('page', 1), 1);
+        $bookings = new LengthAwarePaginator(
+            $submissions->forPage($page, 10)->values(),
+            $submissions->count(),
+            10,
+            $page,
+            [
+                'path' => request()->url(),
+                'query' => request()->query(),
+            ]
+        );
 
         return view('content.admin.dashboard', compact(
             'statistik',

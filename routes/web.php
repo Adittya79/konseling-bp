@@ -47,7 +47,6 @@ Route::prefix('walas')->name('walas.')->middleware(['auth', 'role:wali_kelas'])-
     Route::get('/dashboard_walas', [walasController::class, 'index'])->name('dashboard_walas');
     Route::get('/daftar_siswa', [walasController::class, 'siswa'])->name('daftar_siswa');
     Route::post('/daftar_siswa', [walasController::class, 'storeSiswa'])->name('store_siswa');
-    Route::patch('/daftar_siswa/{id}', [walasController::class, 'updateSiswa'])->name('update_siswa');
     Route::delete('/daftar_siswa/{id}', [walasController::class, 'destroySiswa'])->name('destroy_siswa');
     Route::post('/daftar_siswa/import', [walasController::class, 'importSiswa'])->name('import_siswa');
     Route::get('/buat_rujukan', [walasController::class, 'createRujukan'])->name('buat_rujukan');
