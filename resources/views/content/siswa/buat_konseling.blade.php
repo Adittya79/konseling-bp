@@ -14,7 +14,7 @@
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">Buka bilah navigasi</span>
         <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
             fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
@@ -24,7 +24,7 @@
     <!-- Sidebar Siswa -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('dashboard_siswa') }}" class="flex items-center ps-2.5 mb-6">
@@ -48,7 +48,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -87,7 +87,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -141,14 +141,14 @@
 
                     <div>
                         <label for="kategori" class="block mb-1.5 text-sm font-medium text-[#111111]">Kategori Layanan
-                            BK</label>
+                            Guru BP</label>
                         <select id="kategori" name="kategori"
                             class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111]"
                             required>
                             <option value="">Pilih Kategori Layanan</option>
                             <option value="individu" @selected(old('kategori') === 'individu')>Konseling Individu</option>
                             <option value="kelompok" @selected(old('kategori') === 'kelompok')>Bimbingan Kelompok</option>
-                            <option value="karir" @selected(old('kategori') === 'karir')>Konsultasi Karir / Studi</option>
+                            <option value="karir" @selected(old('kategori') === 'karir')>                            Konsultasi Karier / Studi</option>
                         </select>
                         <x-input-error :messages="$errors->get('kategori')" class="mt-2" />
                     </div>

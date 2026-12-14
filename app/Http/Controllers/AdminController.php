@@ -44,7 +44,7 @@ class AdminController extends Controller
                 'admin',
                 $admin->name,
                 $admin->email,
-                'Admin',
+                'Administrator',
                 null,
                 null,
                 null,
@@ -214,7 +214,7 @@ class AdminController extends Controller
             'completedSessions' => collect([$session]),
             'reportPeriod' => 'all',
             'reportDate' => now()->toDateString(),
-            'reportTitle' => 'Detail Sesi Konseling #'.$session->id,
+            'reportTitle' => 'Rincian Sesi Konseling #'.$session->id,
         ]);
     }
 
@@ -315,7 +315,7 @@ class AdminController extends Controller
                 function (string $attribute, string $value, \Closure $fail): void {
                     foreach (['guru_bp', 'wali_kelas', 'siswa'] as $role) {
                         if (DB::table(RoleAccount::resolveTable($role))->where('email', $value)->exists()) {
-                            $fail('Email sudah digunakan oleh akun lain.');
+                            $fail('Alamat surel sudah digunakan oleh akun lain.');
 
                             return;
                         }
@@ -377,7 +377,7 @@ class AdminController extends Controller
             };
         });
 
-        return back()->with('success', 'Akun '.$validated['role'].' berhasil ditambahkan.');
+        return back()->with('success', 'Akun '.$this->roleLabel($validated['role']).' berhasil ditambahkan.');
     }
 
     public function updateGuruBp(Request $request, int $id): RedirectResponse
@@ -413,7 +413,7 @@ class AdminController extends Controller
                     foreach (array_keys(RoleAccount::ROLE_TABLES) as $otherRole) {
                         if ($otherRole !== $role
                             && DB::table(RoleAccount::resolveTable($otherRole))->where('email', $value)->exists()) {
-                            $fail('Email sudah digunakan oleh akun lain.');
+                            $fail('Alamat surel sudah digunakan oleh akun lain.');
 
                             return;
                         }
@@ -553,7 +553,7 @@ class AdminController extends Controller
     private function roleLabel(string $role): string
     {
         return match ($role) {
-            'admin' => 'Admin',
+            'admin' => 'Administrator',
             'guru_bp' => 'Guru BP',
             'wali_kelas' => 'Wali Kelas',
             'siswa' => 'Siswa',

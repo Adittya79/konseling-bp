@@ -13,7 +13,7 @@
     <!-- Sidebar -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 flex h-full w-64 -translate-x-full flex-col justify-between border-e border-[#232326] bg-[#0B0B0C] text-white transition-transform sm:translate-x-0"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="flex h-full flex-col justify-between overflow-y-auto px-3 py-4">
             <div>
                 <a href="{{ route('dashboard_bk') }}" class="mb-6 flex items-center ps-2.5">
@@ -37,7 +37,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -48,7 +48,7 @@
                                 <path
                                     d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                             </svg>
-                            <span class="ms-3 flex-1 whitespace-nowrap">Inbox</span>
+                            <span class="ms-3 flex-1 whitespace-nowrap">Kotak Masuk</span>
                             <span
                                 class="ms-2 inline-flex items-center justify-center rounded-full bg-[#FF4D2D] px-2 py-0.5 text-xs font-bold text-white">{{ $inboxCount }}</span>
                         </a>
@@ -76,7 +76,7 @@
                 <div class="flex items-center gap-3 px-2">
                     <div class="overflow-hidden">
                         <div class="truncate text-xs font-semibold text-white">{{ auth()->user()->name ?? '' }}</div>
-                        <div class="truncate text-[10px] text-neutral-400">Guru BK</div>
+                        <div class="truncate text-[10px] text-neutral-400">Guru BP</div>
                     </div>
                 </div>
 
@@ -90,7 +90,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 whitespace-nowrap text-xs font-medium">Logout</span>
+                        <span class="ms-3 whitespace-nowrap text-xs font-medium">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -181,7 +181,7 @@
                     @if (!empty($search) || ($period ?? 'all') !== 'all' || !empty($periodDate))
                         <a href="{{ route('rekap_konseling') }}"
                             class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100">
-                            Reset
+                            Hapus Penyaringan
                         </a>
                     @endif
                 </div>
@@ -213,7 +213,7 @@
                     </a>
                 </div>
                 <p class="text-[11px] text-gray-500">
-                    CSV dapat dibuka di Excel • Pilih “Save as PDF” pada dialog cetak.
+                    Berkas CSV dapat dibuka dengan Excel • Pilih “Simpan sebagai PDF” pada dialog cetak.
                 </p>
             </div>
         </section>

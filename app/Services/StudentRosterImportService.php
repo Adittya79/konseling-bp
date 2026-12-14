@@ -48,7 +48,7 @@ class StudentRosterImportService
             'csv' => $this->csvRows($file),
             'pdf' => $this->pdfRows($file),
             default => throw ValidationException::withMessages([
-                'file' => 'Format file tidak didukung. Gunakan XLSX, CSV, atau PDF.',
+                'file' => 'Format berkas tidak didukung. Gunakan berkas XLSX, CSV, atau PDF.',
             ]),
         };
 
@@ -62,7 +62,7 @@ class StudentRosterImportService
     {
         $zip = new ZipArchive;
         if ($zip->open($file->getRealPath()) !== true) {
-            throw ValidationException::withMessages(['file' => 'File XLSX tidak valid atau rusak.']);
+            throw ValidationException::withMessages(['file' => 'Berkas XLSX tidak valid atau rusak.']);
         }
 
         try {
@@ -72,7 +72,7 @@ class StudentRosterImportService
 
             $sheet = $workbookPath->query('/x:workbook/x:sheets/x:sheet')->item(0);
             if (! $sheet instanceof DOMElement) {
-                throw ValidationException::withMessages(['file' => 'Workbook tidak memiliki lembar kerja.']);
+                throw ValidationException::withMessages(['file' => 'Buku kerja tidak memiliki lembar kerja.']);
             }
 
             $relationshipId = $sheet->getAttributeNS(
@@ -167,7 +167,7 @@ class StudentRosterImportService
     {
         $handle = fopen($file->getRealPath(), 'rb');
         if ($handle === false) {
-            throw ValidationException::withMessages(['file' => 'File CSV tidak dapat dibaca.']);
+            throw ValidationException::withMessages(['file' => 'Berkas CSV tidak dapat dibaca.']);
         }
 
         try {
@@ -209,13 +209,13 @@ class StudentRosterImportService
             report($exception);
 
             throw ValidationException::withMessages([
-                'file' => 'Utilitas pdftotext tidak tersedia. Pasang Poppler atau atur PDFTOTEXT_BINARY.',
+                'file' => 'Utilitas pdftotext tidak tersedia. Pasang Poppler atau atur variabel PDFTOTEXT_BINARY.',
             ]);
         }
 
         if (! $process->isSuccessful()) {
             throw ValidationException::withMessages([
-                'file' => 'PDF tidak dapat dibaca. Pastikan PDF berisi teks, bukan hasil scan.',
+                'file' => 'PDF tidak dapat dibaca. Pastikan PDF berisi teks, bukan hasil pindai.',
             ]);
         }
 
@@ -255,7 +255,7 @@ class StudentRosterImportService
     {
         if ($rows === []) {
             throw ValidationException::withMessages([
-                'file' => 'Tidak dapat membaca tabel. Pastikan file memiliki teks dan baris header.',
+                'file' => 'Tidak dapat membaca tabel. Pastikan berkas memiliki teks dan baris judul kolom.',
             ]);
         }
 
@@ -277,7 +277,7 @@ class StudentRosterImportService
         );
         if ($missing !== []) {
             throw ValidationException::withMessages([
-                'file' => 'Header wajib: nama_siswa, kelas, no_hp_siswa, no_hp_orang_tua. Header nis bersifat opsional.',
+                'file' => 'Kolom wajib: nama siswa, kelas, nomor HP siswa, dan nomor HP orang tua. Kolom NIS bersifat opsional.',
             ]);
         }
 
@@ -303,7 +303,7 @@ class StudentRosterImportService
     private function xml(string|false $content): DOMDocument
     {
         if ($content === false) {
-            throw ValidationException::withMessages(['file' => 'Struktur file XLSX tidak lengkap.']);
+            throw ValidationException::withMessages(['file' => 'Struktur berkas XLSX tidak lengkap.']);
         }
 
         $document = new DOMDocument;
@@ -311,7 +311,7 @@ class StudentRosterImportService
 
         try {
             if (! $document->loadXML($content, LIBXML_NONET)) {
-                throw ValidationException::withMessages(['file' => 'Struktur XML file XLSX tidak valid.']);
+                throw ValidationException::withMessages(['file' => 'Struktur XML berkas XLSX tidak valid.']);
             }
         } finally {
             libxml_clear_errors();

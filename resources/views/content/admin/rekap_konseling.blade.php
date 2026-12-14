@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Rekap Konseling - Admin</title>
+    <title>Rekap Konseling - Administrator</title>
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -22,7 +22,7 @@
 
     <aside id="logo-sidebar"
         class="fixed left-0 top-0 z-40 flex h-full w-64 -translate-x-full flex-col justify-between border-e border-[#232326] bg-[#0B0B0C] text-white transition-transform sm:translate-x-0"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="flex h-full flex-col justify-between overflow-y-auto px-3 py-4">
             <div>
                 <a href="{{ route('admin.dashboard') }}" class="mb-6 flex items-center ps-2.5">
@@ -34,7 +34,7 @@
                             </path>
                         </svg>
                     </div>
-                    <span class="self-center whitespace-nowrap text-lg font-bold tracking-wide">Panel Admin</span>
+                    <span class="self-center whitespace-nowrap text-lg font-bold tracking-wide">Panel Administrator</span>
                 </a>
                 <ul class="space-y-2 font-medium">
                     <li>
@@ -45,7 +45,7 @@
                                 <path
                                     d="m8.707 1.5-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -64,7 +64,7 @@
 
             <div class="space-y-3 border-t border-[#232326] pt-4">
                 <div class="px-2">
-                    <div class="truncate text-xs font-semibold">{{ auth()->user()->name ?? 'Admin' }}</div>
+                    <div class="truncate text-xs font-semibold">{{ auth()->user()->name ?? 'Administrator' }}</div>
                     <div class="truncate text-[10px] text-neutral-400">Konseling BP</div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
@@ -76,7 +76,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 text-xs font-medium">Logout</span>
+                        <span class="ms-3 text-xs font-medium">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -94,7 +94,7 @@
             </div>
             <a href="{{ route('admin.dashboard') }}"
                 class="rounded-xl bg-[#FFD600] px-4 py-2 text-sm font-bold text-[#111111] transition hover:bg-amber-400">
-                Kembali ke Dashboard
+                Kembali ke Beranda
             </a>
         </header>
 
@@ -104,11 +104,11 @@
                 class="flex flex-col gap-3 border-b border-gray-200 bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="font-bold text-[#111111]">Data Sesi Konseling</h2>
-                    <p class="mt-0.5 text-xs text-gray-500">Filter laporan berdasarkan periode dan tanggal acuan.</p>
+                    <p class="mt-0.5 text-xs text-gray-500">Saring laporan berdasarkan periode dan tanggal acuan.</p>
                 </div>
                 <span
                     class="inline-flex items-center self-start rounded-full border border-[#FFD600] bg-amber-100 px-3.5 py-1 text-xs font-bold text-[#111111] sm:self-auto">
-                    Total Sesi Selesai: {{ $totalCompletedSessions }}
+                    Jumlah Sesi Selesai: {{ $totalCompletedSessions }}
                 </span>
             </div>
 
@@ -152,12 +152,12 @@
                     <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-3">
                         <button type="submit"
                             class="inline-flex flex-1 items-center justify-center rounded-xl bg-[#111111] px-4 py-2.5 text-sm font-bold text-[#FFD600] shadow-xs transition hover:bg-[#222222]">
-                            Terapkan Filter
+                            Terapkan Penyaringan
                         </button>
                         @if ($reportPeriod !== 'all')
                             <a href="{{ route('admin.rekap_konseling') }}"
                                 class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100">
-                                Reset
+                                Hapus Penyaringan
                             </a>
                         @endif
                     </div>
@@ -189,7 +189,7 @@
                         </a>
                     </div>
                     <p class="text-[11px] text-gray-500">
-                        Mencakup seluruh data pada periode terpilih • Pilih “Save as PDF” pada dialog cetak.
+                        Mencakup seluruh data pada periode terpilih • Pilih “Simpan sebagai PDF” pada dialog cetak.
                     </p>
                 </div>
             </div>
@@ -273,7 +273,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                 </svg>
-                                                Detail
+                                                Rincian
                                             </button>
                                             <a href="{{ route('admin.rekap_konseling.export.single.csv', $session->id) }}"
                                                 class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
@@ -316,7 +316,7 @@
             <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
                 <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
                     <div>
-                        <h3 id="modal-rekap-title-{{ $session->id }}" class="text-base font-bold">Detail Rekap Konseling
+                        <h3 id="modal-rekap-title-{{ $session->id }}" class="text-base font-bold">Rincian Rekap Konseling
                         </h3>
                         <p class="text-xs text-neutral-400">
                             {{ $student?->nama_lengkap ?? $rosterStudent?->nama_siswa ?? 'Siswa tidak ditemukan' }}

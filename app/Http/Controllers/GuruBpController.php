@@ -76,7 +76,12 @@ class GuruBpController extends Controller
                 'no_wa' => $item->no_wa ?: ($item->siswa->no_wa ?? null),
                 'no_hp_siswa' => $item->no_wa ?: ($item->siswa->no_wa ?? null),
                 'no_hp_orang_tua' => null,
-                'sumber' => $item->kategori ?: 'Pengajuan Mandiri',
+                'sumber' => match ($item->kategori) {
+                    'individu' => 'Konseling Individu',
+                    'kelompok' => 'Bimbingan Kelompok',
+                    'karir' => 'Konsultasi Karier / Studi',
+                    default => 'Pengajuan Mandiri',
+                },
                 'alasan' => $item->alasan,
                 'waktu' => $item->created_at,
                 'jadwal_diajukan' => $item->jadwal?->jadwal_diajukan,
@@ -93,7 +98,7 @@ class GuruBpController extends Controller
                 'id' => $item->id,
                 'type' => 'referral',
                 'can_update' => $this->canManageAppointment($item->status, $item->jadwal, $guruBp),
-                'tipe' => 'Rujukan Walas',
+                'tipe' => 'Rujukan Wali Kelas',
                 'nama' => $item->daftarSiswaWalas?->nama_siswa ?? 'Siswa Tidak Ditemukan',
                 'kelas' => $item->daftarSiswaWalas?->kelas ?? '-',
                 'no_wa' => $item->no_wa
@@ -105,7 +110,7 @@ class GuruBpController extends Controller
                     ?: $item->daftarSiswaWalas?->no_hp_siswa,
                 'no_hp_orang_tua' => $item->no_hp_orang_tua
                     ?: $item->daftarSiswaWalas?->no_hp_orang_tua,
-                'sumber' => 'Rujukan Walas',
+                'sumber' => 'Rujukan Wali Kelas',
                 'pengirim' => $item->nama_walas_pengirim,
                 'pengirim_kelas' => $item->kelas_walas_pengirim,
                 'alasan' => $item->alasan,
@@ -123,12 +128,15 @@ class GuruBpController extends Controller
         $inboxlist = $inboxlist->map(function (array $item): array {
             $item['wa_siswa_url'] = $this->whatsappUrl($item['no_hp_siswa']);
             $item['wa_orang_tua_url'] = $this->whatsappUrl($item['no_hp_orang_tua']);
+            $item['status_raw'] = $item['status'];
+            $item['is_reschedule'] = $item['status'] === 'approved' && $item['jadwal'] !== null;
             $item['status'] = match (true) {
-                $item['status'] === 'approved' && $item['jadwal'] !== null => 'Jadwal Disetujui',
+                $item['is_reschedule'] => 'Jadwal Disetujui',
                 $item['status'] === 'approved' => 'Diterima - Belum Dijadwalkan',
-                default => $item['status'],
+                $item['status'] === 'pending' => 'Menunggu',
+                $item['status'] === 'rejected' => 'Ditolak',
+                default => 'Tidak diketahui',
             };
-            $item['is_reschedule'] = $item['status'] === 'Jadwal Disetujui';
             $item['jadwal'] = $item['jadwal'] ?? null;
             $item['jadwal_diajukan'] = $item['jadwal_diajukan'] ?? null;
             $item['pengirim'] = $item['pengirim'] ?? null;
@@ -423,7 +431,7 @@ class GuruBpController extends Controller
 
                 if ($schedule->selesai_pada === null) {
                     throw ValidationException::withMessages([
-                        'id_jadwal_konseling' => 'Tandai sesi selesai di Inbox setelah konseling offline dilakukan.',
+                        'id_jadwal_konseling' => 'Tandai sesi selesai di kotak masuk setelah konseling tatap muka dilakukan.',
                     ]);
                 }
 

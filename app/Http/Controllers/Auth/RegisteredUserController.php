@@ -8,8 +8,8 @@ use App\Models\siswa;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -50,7 +50,7 @@ class RegisteredUserController extends Controller
                         || DB::table(RoleAccount::resolveTable('wali_kelas'))->where('email', $value)->exists()
                         || DB::table(RoleAccount::resolveTable('admin'))->where('email', $value)->exists()
                     ) {
-                        $fail('Email sudah digunakan.');
+                        $fail('Alamat surel sudah digunakan.');
                     }
                 },
             ],

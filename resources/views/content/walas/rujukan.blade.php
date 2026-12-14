@@ -13,7 +13,7 @@
     <!-- Sidebar -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('walas.dashboard_walas') }}" class="flex items-center ps-2.5 mb-6">
@@ -37,7 +37,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -89,7 +89,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -150,7 +150,7 @@
                         @if ($daftarSiswa->isEmpty())
                             <p class="mt-2 text-sm text-gray-600">
                                 Belum ada siswa di daftar kelas Anda.
-                                <a href="{{ route('walas.daftar_siswa') }}" class="font-semibold underline">Tambah siswa terlebih dahulu</a>.
+                                <a href="{{ route('walas.daftar_siswa') }}" class="font-semibold underline">Tambahkan siswa terlebih dahulu</a>.
                             </p>
                         @endif
                         <x-input-error :messages="$errors->get('id_daftar_siswa_walas')" class="mt-2" />

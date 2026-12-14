@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Dashboard Admin Konseling BP</title>
+    <title>Beranda Administrator Konseling BP</title>
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -14,7 +14,7 @@
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">Buka bilah navigasi</span>
         <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
             fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
@@ -24,7 +24,7 @@
     <!-- Sidebar Admin -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center ps-2.5 mb-6">
@@ -37,7 +37,7 @@
                         </svg>
                     </div>
                     <span class="self-center text-lg font-bold tracking-wide whitespace-nowrap text-white">Panel
-                        Admin</span>
+                        Administrator</span>
                 </a>
                 <ul class="space-y-2 font-medium">
                     <li>
@@ -48,7 +48,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -69,7 +69,7 @@
             <div class="pt-4 border-t border-[#232326] space-y-3">
                 <div class="flex items-center gap-3 px-2">
                     <div class="overflow-hidden">
-                        <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name ?? 'Admin' }}
+                        <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name ?? 'Administrator' }}
                         </div>
                         <div class="text-[10px] text-neutral-400 truncate">Konseling BP</div>
                     </div>
@@ -85,7 +85,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -98,14 +98,14 @@
         <div
             class="flex justify-between items-center bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm mb-6">
             <div>
-                <h1 class="text-xl font-bold text-white">Dashboard Admin</h1>
-                <p class="text-xs text-neutral-400 mt-0.5">Pantau Seluruh Akun Users</p>
+                <h1 class="text-xl font-bold text-white">Beranda Administrator</h1>
+                <p class="text-xs text-neutral-400 mt-0.5">Pantau seluruh akun pengguna</p>
             </div>
 
             <!-- Profil Admin (Header) -->
             <div class="flex items-center gap-3">
                 <div class="text-right hidden sm:block">
-                    <div class="text-sm font-semibold text-white">{{ auth()->user()->name ?? 'Admin' }}</div>
+                    <div class="text-sm font-semibold text-white">{{ auth()->user()->name ?? 'Administrator' }}</div>
                     <div class="text-xs text-[#FFD600]">Konseling BP</div>
                 </div>
             </div>
@@ -134,11 +134,11 @@
                     <x-input-error :messages="$errors->get('nama_lengkap')" class="mt-2" />
                 </div>
                 <div>
-                    <label for="role" class="mb-1 block text-sm font-medium text-[#111111]">Role</label>
+                    <label for="role" class="mb-1 block text-sm font-medium text-[#111111]">Peran</label>
                     <select id="role" name="role" required
                         class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
-                        <option value="">Pilih role</option>
-                        @foreach (['admin' => 'Admin', 'guru_bp' => 'Guru BP', 'wali_kelas' => 'Wali Kelas', 'siswa' => 'Siswa'] as $value => $label)
+                        <option value="">Pilih peran</option>
+                        @foreach (['admin' => 'Administrator', 'guru_bp' => 'Guru BP', 'wali_kelas' => 'Wali Kelas', 'siswa' => 'Siswa'] as $value => $label)
                             <option value="{{ $value }}" @selected(old('role') === $value)>{{ $label }}
                             </option>
                         @endforeach
@@ -146,13 +146,13 @@
                     <x-input-error :messages="$errors->get('role')" class="mt-2" />
                 </div>
                 <div>
-                    <label for="email" class="mb-1 block text-sm font-medium text-[#111111]">Email login</label>
+                    <label for="email" class="mb-1 block text-sm font-medium text-[#111111]">Alamat surel untuk masuk</label>
                     <input id="email" name="email" type="email" value="{{ old('email') }}" required
                         class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>
                 <div>
-                    <label for="password" class="mb-1 block text-sm font-medium text-[#111111]">Password awal</label>
+                    <label for="password" class="mb-1 block text-sm font-medium text-[#111111]">Kata sandi awal</label>
                     <input id="password" name="password" type="password" minlength="8" required
                         class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
@@ -245,7 +245,7 @@
 
         <!-- Cards Section -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-6">
-            <!-- Card 1: Total Users -->
+            <!-- Kartu 1: Total Pengguna -->
             <div class="flex items-center p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
                 <div class="p-3 mr-3 text-[#111111] bg-[#FFD600] rounded-full">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -256,8 +256,8 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-gray-500">Total Users</p>
-                    <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['total_users'] ?? 0 }} Users</h4>
+                    <p class="text-xs font-medium text-gray-500">Total Pengguna</p>
+                    <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['total_users'] ?? 0 }} Pengguna</h4>
                 </div>
             </div>
 
@@ -317,8 +317,8 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-gray-500">Admin</p>
-                    <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['admin'] }} Admin</h4>
+                    <p class="text-xs font-medium text-gray-500">Administrator</p>
+                    <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['admin'] }} Administrator</h4>
                 </div>
             </div>
         </div>
@@ -341,7 +341,7 @@
                             </svg>
                         </span>
                         <input type="search" name="user_search" value="{{ $userSearch }}"
-                            placeholder="Cari nama, email, role, kelas, tingkat..." aria-label="Cari akun pengguna"
+                            placeholder="Cari nama, alamat surel, peran, kelas, tingkat..." aria-label="Cari akun pengguna"
                             class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] pl-10 pr-3.5 py-2 text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                     </div>
                     <button type="submit"
@@ -351,7 +351,7 @@
                     @if (!empty($userSearch))
                         <a href="{{ route('admin.dashboard', ['booking_search' => $bookingSearch]) }}"
                             class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition shrink-0">
-                            Reset
+                            Hapus Pencarian
                         </a>
                     @endif
                 </form>
@@ -361,9 +361,9 @@
                     <thead
                         class="bg-[#F4F5F7] border-b border-gray-200 text-[#111111] uppercase text-xs tracking-wider">
                         <tr>
-                            <th scope="col" class="px-6 py-3.5 font-semibold">Nama Users</th>
-                            <th scope="col" class="px-6 py-3.5 font-semibold">Role</th>
-                            <th scope="col" class="px-6 py-3.5 font-semibold">Email</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Nama Pengguna</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Peran</th>
+                            <th scope="col" class="px-6 py-3.5 font-semibold">Alamat Surel</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Kelas</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Tingkat</th>
                             <th scope="col" class="px-6 py-3.5 text-center font-semibold">Aksi</th>
@@ -396,7 +396,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
-                                            Edit
+                                            Ubah
                                         </button>
 
                                         <form method="POST"
@@ -418,7 +418,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada data user.
+                                <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada data pengguna.
                                 </td>
                             </tr>
                         @endforelse
@@ -444,7 +444,7 @@
                             </svg>
                         </span>
                         <input type="search" name="booking_search" value="{{ $bookingSearch }}"
-                            placeholder="Cari nama, kelas, alasan..." aria-label="Cari pengajuan konseling"
+                            placeholder="Cari nama, kelas, atau alasan..." aria-label="Cari pengajuan konseling"
                             class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] pl-10 pr-3.5 py-2 text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                     </div>
                     <button type="submit"
@@ -454,7 +454,7 @@
                     @if (!empty($bookingSearch))
                         <a href="{{ route('admin.dashboard', ['user_search' => $userSearch]) }}"
                             class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition shrink-0">
-                            Reset
+                            Hapus Pencarian
                         </a>
                     @endif
                 </form>
@@ -469,7 +469,7 @@
                             <th class="px-6 py-3 font-semibold">Kategori</th>
                             <th class="px-6 py-3 font-semibold">Tanggal</th>
                             <th class="px-6 py-3 font-semibold">Alasan</th>
-                            <th class="px-6 py-3 font-semibold">Status</th>
+                            <th class="px-6 py-3 font-semibold">Keadaan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -480,7 +480,12 @@
                                 </td>
                                 <td class="px-6 py-4 text-gray-700">{{ $booking->siswa?->{'Asal Kelas'} ?? '-' }}</td>
                                 <td class="px-6 py-4 text-gray-700">
-                                    {{ ucfirst($booking->kategori ?? 'Tidak ditentukan') }}</td>
+                                    {{ match ($booking->kategori) {
+                                        'individu' => 'Individu',
+                                        'kelompok' => 'Kelompok',
+                                        'karir' => 'Karier',
+                                        default => 'Tidak ditentukan',
+                                    } }}</td>
                                 <td class="px-6 py-4 text-gray-700">
                                     {{ $booking->jadwal?->jadwal_konseling ? \Illuminate\Support\Carbon::parse($booking->jadwal->jadwal_konseling)->format('d-m-Y H:i') : 'Belum dijadwalkan' }}
                                 </td>
@@ -488,7 +493,12 @@
                                 <td class="px-6 py-4">
                                     <span
                                         class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-[#111111]">
-                                        {{ ucfirst($booking->status) }}
+                                        {{ match ($booking->status) {
+                                            'pending' => 'Menunggu',
+                                            'approved' => 'Diterima',
+                                            'rejected' => 'Ditolak',
+                                            default => 'Tidak diketahui',
+                                        } }}
                                     </span>
                                 </td>
                             </tr>
@@ -520,7 +530,7 @@
                 <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
                     <div>
                         <h3 id="modal-title-{{ $user['role_key'] }}-{{ $user['id'] }}" class="text-base font-bold">
-                            Edit Akun ({{ $user['role'] }})
+                            Ubah Akun ({{ $user['role'] }})
                         </h3>
                         <p class="text-xs text-neutral-400">Perbarui informasi akun {{ $user['name'] }}.</p>
                     </div>
@@ -558,7 +568,7 @@
 
                     <div>
                         <label for="account-email-{{ $user['role_key'] }}-{{ $user['id'] }}"
-                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Email Login</label>
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Alamat surel untuk masuk</label>
                         <input id="account-email-{{ $user['role_key'] }}-{{ $user['id'] }}" name="email" type="email"
                             value="{{ $accountEditWasSubmitted ? old('email') : $user['email'] }}" required
                             class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] px-3.5 py-2.5 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
@@ -603,7 +613,7 @@
 
                     <div>
                         <label for="account-password-{{ $user['role_key'] }}-{{ $user['id'] }}"
-                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Password Baru (Opsional)</label>
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-700">Kata sandi baru (opsional)</label>
                         <input id="account-password-{{ $user['role_key'] }}-{{ $user['id'] }}" name="password"
                             type="password" minlength="8" autocomplete="new-password"
                             placeholder="Kosongkan jika tidak ingin mengubah"

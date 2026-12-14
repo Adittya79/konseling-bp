@@ -104,7 +104,7 @@
     </header>
 
     <p class="notice no-print">
-        Pada dialog cetak, pilih “Save as PDF” atau “Microsoft Print to PDF” untuk menyimpan berkas PDF.
+        Pada dialog cetak, pilih “Simpan sebagai PDF” atau “Microsoft Cetak ke PDF” untuk menyimpan berkas PDF.
     </p>
 
     <table>
@@ -150,7 +150,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6">Tidak ada sesi konseling pada filter ini.</td>
+                    <td colspan="6">Tidak ada sesi konseling pada penyaringan ini.</td>
                 </tr>
             @endforelse
         </tbody>

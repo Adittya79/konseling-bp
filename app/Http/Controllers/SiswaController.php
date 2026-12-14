@@ -72,7 +72,7 @@ class SiswaController extends Controller
             'diterima' => $riwayatkonseling->where('status', 'approved')->count(),
             'ditolak' => $riwayatkonseling->where('status', 'rejected')->count(),
             'jadwal_berikutnya' => $jadwalBerikutnya
-                ? Carbon::parse($jadwalBerikutnya->jadwal->jadwal_konseling)->format('d M Y H:i')
+                ? Carbon::parse($jadwalBerikutnya->jadwal->jadwal_konseling)->locale('id')->translatedFormat('d M Y H:i')
                 : 'Belum ada jadwal',
         ];
 
@@ -81,7 +81,7 @@ class SiswaController extends Controller
             $riwayatkonseling = $riwayatkonseling->filter(function (BookMandiri $booking) use ($search): bool {
                 foreach ([$booking->jadwal?->jadwal_diajukan, $booking->jadwal?->jadwal_konseling] as $scheduleTime) {
                     if ($scheduleTime !== null
-                        && stripos(Carbon::parse($scheduleTime)->format('d M Y H:i'), $search) !== false) {
+                        && stripos(Carbon::parse($scheduleTime)->locale('id')->translatedFormat('d M Y H:i'), $search) !== false) {
                         return true;
                     }
                 }

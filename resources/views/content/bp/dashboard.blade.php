@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Dashboard Guru BP/BK - Konseling BP</title>
+    <title>Beranda Guru BP - Konseling BP</title>
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -14,7 +14,7 @@
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">Buka bilah navigasi</span>
         <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
             fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
@@ -24,7 +24,7 @@
     <!-- Sidebar Guru BP/BK -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('dashboard_bk') }}" class="flex items-center ps-2.5 mb-6">
@@ -48,7 +48,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -59,7 +59,7 @@
                                 <path
                                     d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                             </svg>
-                            <span class="flex-1 ms-3 whitespace-nowrap">Inbox</span>
+                            <span class="flex-1 ms-3 whitespace-nowrap">Kotak Masuk</span>
                             <span
                                 class="inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-bold text-white bg-[#FF4D2D] rounded-full">{{ $inboxCount }}</span>
                         </a>
@@ -88,7 +88,7 @@
                 <div class="flex items-center gap-3 px-2">
                     <div class="overflow-hidden">
                         <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name ?? '' }}</div>
-                        <div class="text-[10px] text-neutral-400 truncate">Guru BK</div>
+                        <div class="text-[10px] text-neutral-400 truncate">Guru BP</div>
                     </div>
                 </div>
 
@@ -103,7 +103,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -116,7 +116,7 @@
         <div
             class="flex justify-between items-center bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm mb-6">
             <div>
-                <h1 class="text-xl font-bold text-white">Dashboard Bimbingan & Penyuluhan (BP)</h1>
+                <h1 class="text-xl font-bold text-white">Beranda Bimbingan & Penyuluhan (BP)</h1>
                 <p class="text-xs text-neutral-400 mt-0.5">Kelola data sesi konseling dan rekam jejak siswa dengan
                     mudah.</p>
             </div>
@@ -136,7 +136,7 @@
             </div>
         @endif
 
-        <!-- Cards Section -->
+        <!-- Bagian Ringkasan -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
             <!-- Card 1: Total Konseling -->
             <div class="flex items-center p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
@@ -231,7 +231,7 @@
                         @if (!empty($search))
                             <a href="{{ route('dashboard_bk') }}"
                                 class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition shrink-0">
-                                Reset
+                                Hapus Pencarian
                             </a>
                         @endif
                     </form>

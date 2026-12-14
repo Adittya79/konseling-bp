@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Dashboard Wali Kelas</title>
+    <title>Beranda Wali Kelas</title>
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -14,7 +14,7 @@
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">Buka bilah navigasi</span>
         <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
             viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
@@ -24,7 +24,7 @@
     <!-- Sidebar Wali Kelas -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('walas.dashboard_walas') }}" class="flex items-center ps-2.5 mb-6">
@@ -48,7 +48,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -100,7 +100,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -118,7 +118,7 @@
         <div
             class="flex justify-between items-center bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm mb-6">
             <div>
-                <h1 class="text-xl font-bold text-white">Dashboard Wali Kelas ({{ $kelas }})</h1>
+                <h1 class="text-xl font-bold text-white">Beranda Wali Kelas ({{ $kelas }})</h1>
                 <p class="text-xs text-neutral-400 mt-0.5">Pantau rekam jejak konseling dan buat rujukan siswa
                     perwalian Anda.</p>
             </div>
@@ -160,7 +160,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-gray-500">Rujukan ke BK</p>
+                    <p class="text-xs font-medium text-gray-500">Rujukan ke Guru BP</p>
                     <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['sedang_dirujuk'] }} Rujukan</h4>
                 </div>
             </div>
@@ -176,7 +176,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-gray-500">Pengajuan Diterima BK</p>
+                    <p class="text-xs font-medium text-gray-500">Pengajuan Diterima Guru BP</p>
                     <h4 class="text-lg font-bold text-[#111111]">{{ $statistik['booking_diterima'] }} Pengajuan</h4>
                 </div>
             </div>
@@ -238,7 +238,7 @@
                         @if (!empty($search))
                             <a href="{{ route('walas.dashboard_walas') }}"
                                 class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
-                                Reset
+                                Hapus Pencarian
                             </a>
                         @endif
                     </div>
@@ -259,7 +259,7 @@
                             <th scope="col" class="px-6 py-3.5 font-semibold">Usulan / Jadwal Konseling</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Alasan</th>
                             <th scope="col" class="px-6 py-3.5 font-semibold">Sumber & Status</th>
-                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Detail</th>
+                            <th scope="col" class="px-6 py-3.5 text-center font-semibold">Rincian</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -277,11 +277,11 @@
                                                         @if ($rujukan->jadwal?->jadwal_konseling)
                                                             <span class="block text-xs font-semibold text-blue-700">
                                                                 Jadwal:
-                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_konseling)->format('d M Y H:i') }}
+                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_konseling)->locale('id')->translatedFormat('d M Y H:i') }}
                                                             </span>
                                                         @elseif ($rujukan->jadwal?->jadwal_diajukan)
                                                             <span class="text-amber-700 font-medium">Usulan:
-                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_diajukan)->format('d M Y H:i') }}</span>
+                                                                {{ \Illuminate\Support\Carbon::parse($rujukan->jadwal->jadwal_diajukan)->locale('id')->translatedFormat('d M Y H:i') }}</span>
                                                         @else
                                                             <span class="text-gray-500">Belum dijadwalkan</span>
                                                         @endif
@@ -297,14 +297,19 @@
                                                         <div class="mt-1 text-xs text-gray-500">
                                                             {{ $rujukan->jadwal?->selesai_pada !== null
                             ? 'Sesi selesai'
-                            : ($rujukan->status === 'approved' ? 'Jadwal disetujui' : ucfirst($rujukan->status ?? 'pending')) }}
+                            : match ($rujukan->status) {
+                                'approved' => 'Jadwal disetujui',
+                                'pending' => 'Menunggu',
+                                'rejected' => 'Ditolak',
+                                default => 'Tidak diketahui',
+                            } }}
                                                         </div>
                                                         @if ($rujukan->status !== 'rejected' && $rujukan->guru_bp_whatsapp->isNotEmpty())
                                                             <div class="mt-2 space-y-1">
                                                                 @foreach ($rujukan->guru_bp_whatsapp as $guru)
                                                                     <a href="{{ $guru['url'] }}" target="_blank" rel="noopener noreferrer"
                                                                         class="block text-xs font-semibold text-green-700 hover:underline">
-                                                                        Chat {{ $guru['nama'] }} via WhatsApp
+                                                                        Hubungi {{ $guru['nama'] }} melalui WhatsApp
                                                                     </a>
                                                                 @endforeach
                                                             </div>
@@ -319,7 +324,7 @@
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                             </svg>
-                                                            Lihat Detail
+                                                            Lihat Rincian
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -336,7 +341,7 @@
         </div>
     </div>
 
-    <!-- Modal Pop-up Detail Rujukan di Tengah -->
+    <!-- Jendela Rincian Rujukan -->
     @foreach ($daftarRujukan as $rujukan)
         <div id="modal-detail-rujukan-{{ $rujukan->id }}"
             class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
@@ -344,7 +349,7 @@
             <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
                 <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
                     <div>
-                        <h3 id="modal-detail-title-{{ $rujukan->id }}" class="text-base font-bold">Detail Rujukan Konseling</h3>
+                        <h3 id="modal-detail-title-{{ $rujukan->id }}" class="text-base font-bold">Rincian Rujukan Konseling</h3>
                         <p class="text-xs text-neutral-400">
                             {{ $rujukan->daftarSiswaWalas?->nama_siswa ?? 'Siswa tidak ditemukan' }}
                             ({{ $rujukan->daftarSiswaWalas?->kelas ?? $rujukan->kelas_walas_pengirim ?? '-' }})
@@ -352,7 +357,7 @@
                     </div>
                     <button type="button" data-close-modal="modal-detail-rujukan-{{ $rujukan->id }}"
                         class="rounded-lg p-1.5 text-neutral-400 hover:bg-[#1C1C1F] hover:text-white transition"
-                        aria-label="Tutup modal detail">
+                        aria-label="Tutup rincian">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>

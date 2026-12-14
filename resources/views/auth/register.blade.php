@@ -26,9 +26,9 @@
                         </path>
                     </svg>
                 </div>
-                <h1 class="text-2xl font-bold tracking-tight text-[#111111]">Create student account</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#111111]">Buat akun siswa</h1>
                 <p class="text-xs text-gray-500 mt-1 max-w-xs">
-                    Khusus pendaftaran akun siswa. Setelah mendaftar, gunakan email dan password yang sama untuk login.
+                    Halaman ini khusus untuk pendaftaran akun siswa. Setelah mendaftar, gunakan alamat surel dan kata sandi yang sama untuk masuk.
                 </p>
             </div>
 
@@ -46,10 +46,10 @@
 
                 <!-- Email -->
                 <div>
-                    <label for="email" class="sr-only">Email</label>
+                    <label for="email" class="sr-only">Alamat surel</label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}"
                         class="w-full px-4 py-3 bg-[#F9FAFB] border border-gray-200 rounded-xl text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111] outline-none transition-all"
-                        placeholder="Email address" required autocomplete="username" />
+                        placeholder="Alamat surel" required autocomplete="username" />
                     <x-input-error :messages="$errors->get('email')" class="mt-1" />
                 </div>
 
@@ -64,14 +64,14 @@
 
                 <!-- Password -->
                 <div>
-                    <label for="password" class="sr-only">Password</label>
+                    <label for="password" class="sr-only">Kata sandi</label>
                     <div class="relative">
                         <input id="password" type="password" name="password"
                             class="w-full pl-4 pr-11 py-3 bg-[#F9FAFB] border border-gray-200 rounded-xl text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111] outline-none transition-all"
-                            placeholder="Password" required autocomplete="new-password" />
+                            placeholder="Kata sandi" required autocomplete="new-password" />
                         <button type="button" onclick="togglePasswordVisibility('password', 'eye-reg-1')"
                             class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#111111] focus:outline-none"
-                            aria-label="Tampilkan atau sembunyikan password">
+                            aria-label="Tampilkan atau sembunyikan kata sandi">
                             <svg id="eye-reg-1" class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -84,16 +84,16 @@
                     <x-input-error :messages="$errors->get('password')" class="mt-1" />
                 </div>
 
-                <!-- Confirm Password -->
+                <!-- Konfirmasi Kata Sandi -->
                 <div>
-                    <label for="password_confirmation" class="sr-only">Konfirmasi Password</label>
+                    <label for="password_confirmation" class="sr-only">Konfirmasi kata sandi</label>
                     <div class="relative">
                         <input id="password_confirmation" type="password" name="password_confirmation"
                             class="w-full pl-4 pr-11 py-3 bg-[#F9FAFB] border border-gray-200 rounded-xl text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111] outline-none transition-all"
-                            placeholder="Confirm password" required autocomplete="new-password" />
+                            placeholder="Konfirmasi kata sandi" required autocomplete="new-password" />
                         <button type="button" onclick="togglePasswordVisibility('password_confirmation', 'eye-reg-2')"
                             class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#111111] focus:outline-none"
-                            aria-label="Tampilkan atau sembunyikan konfirmasi password">
+                            aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi">
                             <svg id="eye-reg-2" class="w-4 h-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -117,7 +117,7 @@
             <div class="mt-6 pt-5 border-t border-gray-100 text-center text-xs text-gray-500">
                 Sudah punya akun?
                 <a href="{{ route('login') }}" class="font-bold text-[#111111] hover:underline ms-0.5">
-                    Sign in
+                    Masuk
                 </a>
             </div>
         </div>

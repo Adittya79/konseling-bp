@@ -13,7 +13,7 @@
     <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
         type="button"
         class="text-white bg-[#111111] hover:bg-[#222222] focus:ring-4 focus:ring-amber-300 font-medium rounded-lg ms-3 mt-3 text-sm p-2 focus:outline-none inline-flex sm:hidden">
-        <span class="sr-only">Open sidebar</span>
+        <span class="sr-only">Buka bilah navigasi</span>
         <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
             viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10" />
@@ -23,7 +23,7 @@
     <!-- Sidebar Wali Kelas -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('walas.dashboard_walas') }}" class="flex items-center ps-2.5 mb-6">
@@ -47,7 +47,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -99,7 +99,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -166,22 +166,22 @@
 
         <details class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" @if ($errors->has('file')) open
         @endif>
-            <summary class="cursor-pointer font-bold text-[#111111]">Impor daftar siswa</summary>
+            <summary class="cursor-pointer font-bold text-[#111111]">Masukkan daftar siswa dari berkas</summary>
             <form method="POST" action="{{ route('walas.import_siswa') }}" enctype="multipart/form-data"
                 class="mt-4 space-y-4">
                 @csrf
                 <p class="text-sm text-gray-600">
-                    Unggah file Excel <code>.xlsx</code>, CSV, atau PDF yang berisi teks/tabel (PDF hasil scan belum
+                    Unggah berkas Excel <code>.xlsx</code>, CSV, atau PDF yang berisi teks/tabel (PDF hasil pemindaian belum
                     didukung).
-                    Baris pertama harus menjadi header:
+                    Baris pertama harus berisi judul kolom:
                     <code>nama_siswa, kelas, no_hp_siswa, no_hp_orang_tua, nis</code>.
                     Empat kolom pertama wajib dan NIS opsional. Untuk PDF, gunakan satu siswa per baris dan pisahkan
-                    kolom dengan <code>|</code> atau tab. Simpan sebagai <code>.xlsx</code> jika file Excel Anda
+                    kolom dengan <code>|</code> atau tab. Simpan sebagai <code>.xlsx</code> jika berkas Excel Anda
                     berformat
                     <code>.xls</code>. Kelas setiap baris harus sama dengan kelas perwalian {{ $kelas }}.
                 </p>
                 <div>
-                    <label for="file" class="mb-1 block text-sm font-medium text-[#111111]">File daftar
+                    <label for="file" class="mb-1 block text-sm font-medium text-[#111111]">Berkas daftar
                         siswa</label>
                     <input id="file" name="file" type="file" accept=".xlsx,.csv,.pdf" required
                         class="block w-full rounded-xl border border-gray-300 bg-[#F9FAFB] p-2 text-sm text-[#111111] focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
@@ -189,7 +189,7 @@
                 </div>
                 <button type="submit"
                     class="rounded-xl bg-[#111111] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#333333] transition">
-                    Impor file
+                    Masukkan Berkas
                 </button>
             </form>
         </details>
@@ -197,7 +197,7 @@
         <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div
                 class="border-b border-gray-200 bg-white px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 class="font-bold text-[#111111]">Database Siswa Aktif ({{ $daftarSiswa->total() }})</h2>
+                <h2 class="font-bold text-[#111111]">Data Siswa Aktif ({{ $daftarSiswa->total() }})</h2>
 
                 <form method="GET" action="{{ route('walas.daftar_siswa') }}"
                     class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
@@ -222,7 +222,7 @@
                     @if (!empty($search ?? request('search')))
                         <a href="{{ route('walas.daftar_siswa') }}"
                             class="rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition shrink-0">
-                            Reset
+                            Hapus Pencarian
                         </a>
                     @endif
                 </form>
@@ -269,12 +269,12 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
-                                            Edit
+                                            Ubah
                                         </button>
 
                                         <!-- Tombol Hapus -->
                                         <form method="POST" action="{{ route('walas.destroy_siswa', $siswa->id) }}"
-                                            onsubmit="return confirm('Hapus data siswa {{ $siswa->nama_siswa }} dari daftar kelas?');">
+                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa {{ $siswa->nama_siswa }} dari daftar kelas?');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
@@ -315,7 +315,7 @@
                 <!-- Header Modal -->
                 <div class="flex items-center justify-between border-b border-gray-200 bg-[#111111] px-6 py-4 text-white">
                     <div>
-                        <h3 id="modal-title-siswa-{{ $siswa->id }}" class="text-base font-bold">Edit Data Siswa</h3>
+                        <h3 id="modal-title-siswa-{{ $siswa->id }}" class="text-base font-bold">Ubah Data Siswa</h3>
                         <p class="text-xs text-neutral-400">Perbarui informasi kontak atau NIS siswa kelas {{ $kelas }}.</p>
                     </div>
                     <button type="button" data-close-modal="modal-edit-siswa-{{ $siswa->id }}"

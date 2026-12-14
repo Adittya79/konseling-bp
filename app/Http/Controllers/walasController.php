@@ -81,7 +81,12 @@ class walasController extends Controller
             $daftarRujukan = $daftarRujukan->filter(function (RujukanWalas $referral) use ($search): bool {
                 $statusLabel = $referral->jadwal?->selesai_pada !== null
                     ? 'Sesi selesai'
-                    : ($referral->status === 'approved' ? 'Jadwal disetujui' : $referral->status);
+                    : match ($referral->status) {
+                        'approved' => 'Jadwal disetujui',
+                        'pending' => 'Menunggu',
+                        'rejected' => 'Ditolak',
+                        default => 'Tidak diketahui',
+                    };
                 $values = [
                     $referral->daftarSiswaWalas?->nama_siswa,
                     $referral->daftarSiswaWalas?->kelas,
@@ -209,7 +214,7 @@ class walasController extends Controller
                     }
 
                     if (! in_array(strtolower($file->getClientOriginalExtension()), ['xlsx', 'csv', 'pdf'], true)) {
-                        $fail('File harus berformat XLSX, CSV, atau PDF.');
+                        $fail('Berkas harus berformat XLSX, CSV, atau PDF.');
                     }
                 },
             ],
@@ -220,7 +225,7 @@ class walasController extends Controller
 
         if ($rows === []) {
             throw ValidationException::withMessages([
-                'file' => 'File tidak berisi data siswa yang dapat diimpor.',
+                'file' => 'Berkas tidak berisi data siswa yang dapat diimpor.',
             ]);
         }
 
@@ -417,7 +422,7 @@ class walasController extends Controller
             $rujukan->delete();
         });
 
-        return back()->with('success', 'Rujukan pending berhasil dihapus.');
+        return back()->with('success', 'Rujukan yang belum diproses berhasil dihapus.');
     }
 
     private function findEditableReferral(Walas $walas, int $id): RujukanWalas
@@ -436,7 +441,7 @@ class walasController extends Controller
             || $jadwal->selesai_pada !== null
             || $jadwal->catatanKonseling()->exists()) {
             throw ValidationException::withMessages([
-                'referral' => 'Hanya rujukan pending yang belum ditangani Guru BP yang dapat diubah atau dihapus.',
+                'referral' => 'Hanya rujukan yang belum diproses dan belum ditangani Guru BP yang dapat diubah atau dihapus.',
             ]);
         }
 

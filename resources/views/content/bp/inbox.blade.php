@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Inbox - Guru BP</title>
+    <title>Kotak Masuk - Guru BP</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -13,7 +13,7 @@
     <!-- Sidebar -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('dashboard_bk') }}" class="flex items-center ps-2.5 mb-6">
@@ -37,7 +37,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -48,7 +48,7 @@
                                 <path
                                     d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                             </svg>
-                            <span class="flex-1 ms-3 whitespace-nowrap">Inbox</span>
+                            <span class="flex-1 ms-3 whitespace-nowrap">Kotak Masuk</span>
                             <span
                                 class="inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-bold text-white bg-[#FF4D2D] rounded-full">{{ count($inboxlist ?? []) }}</span>
                         </a>
@@ -73,11 +73,11 @@
 
             <!-- Bagian Profil & Logout di bawah Sidebar -->
             <div class="pt-4 border-t border-[#232326] space-y-3">
-                <!-- Profil Guru BK -->
+                <!-- Profil Guru BP -->
                 <div class="flex items-center gap-3 px-2">
                     <div class="overflow-hidden">
                         <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name ?? '' }}</div>
-                        <div class="text-[10px] text-neutral-400 truncate">Guru BK</div>
+                        <div class="text-[10px] text-neutral-400 truncate">Guru BP</div>
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -102,10 +102,10 @@
     <main class="p-6 sm:ml-64 space-y-5">
         <!-- Header Halaman -->
         <div class="bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm">
-            <h1 class="text-2xl font-bold text-white">Inbox Konseling BP</h1>
+            <h1 class="text-2xl font-bold text-white">Kotak Masuk Konseling BP</h1>
             <p class="text-sm text-neutral-400 mt-0.5">Pengajuan untuk tingkat {{ $guruBp->tingkat ?? 'belum diatur' }}
                 terlihat oleh seluruh Guru BP pada tingkat tersebut. Guru BP pertama yang menyetujui menjadi penanggung
-                jawab. Status disetujui berarti jadwal sudah dikonfirmasi; setelah konseling offline benar-benar
+                jawab. Status disetujui berarti jadwal sudah dikonfirmasi; setelah konseling tatap muka benar-benar
                 dilakukan, tandai sesi selesai di sini.</p>
         </div>
 
@@ -114,8 +114,8 @@
                 {{ session('success') }}</div>
         @endif
 
-        <!-- Panel Pencarian Inbox -->
-        <section aria-label="Pencarian pengajuan inbox"
+        <!-- Panel Pencarian Pengajuan -->
+        <section aria-label="Pencarian pengajuan di kotak masuk"
             class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
             <form method="GET" action="{{ route('inbox') }}"
                 class="flex flex-wrap sm:flex-nowrap items-center gap-2 max-w-2xl">
@@ -127,8 +127,8 @@
                                 d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
                         </svg>
                     </span>
-                    <input type="search" name="search" value="{{ $search }}"
-                        placeholder="Cari nama, kelas, alasan, status..." aria-label="Cari pengajuan di inbox"
+                            <input type="search" name="search" value="{{ $search }}"
+                                placeholder="Cari nama, kelas, alasan, status..." aria-label="Cari pengajuan di kotak masuk"
                         class="w-full rounded-xl border border-gray-300 bg-[#F9FAFB] pl-10 pr-3.5 py-2.5 text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600] outline-none transition">
                 </div>
                 <button type="submit"
@@ -138,13 +138,13 @@
                 @if (!empty($search))
                     <a href="{{ route('inbox') }}"
                         class="shrink-0 rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition">
-                        Reset
+                        Hapus Pencarian
                     </a>
                 @endif
             </form>
         </section>
 
-        <!-- Tabel Inbox -->
+        <!-- Tabel Kotak Masuk -->
         <div class="overflow-hidden rounded-2xl border border-gray-200 shadow-sm bg-white">
             <div class="px-6 py-4 border-b border-gray-200 bg-white flex justify-between items-center">
                 <h2 class="font-bold text-[#111111]">Daftar Masuk Konseling</h2>
@@ -156,7 +156,7 @@
                         <tr>
                             <th scope="col" class="px-6 py-3 font-semibold">Siswa & Kelas</th>
                             <th scope="col" class="px-6 py-3 font-semibold">No. HP Siswa / Orang Tua</th>
-                            <th scope="col" class="px-6 py-3 font-semibold">Sumber / Status Masuk</th>
+                            <th scope="col" class="px-6 py-3 font-semibold">Sumber / Keadaan</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Alasan / Topik</th>
                             <th scope="col" class="px-6 py-3 font-semibold">Waktu</th>
                             <th scope="col" class="px-6 py-3 font-semibold text-right">Aksi</th>
@@ -190,7 +190,7 @@
                                         @endif
                                         @if ($item['no_hp_orang_tua'])
                                             <div class="mt-1">
-                                                <span class="text-xs text-gray-500">Orang Tua:</span>
+                                                <span class="text-xs text-gray-500">Orang tua:</span>
                                                 @if ($item['wa_orang_tua_url'])
                                                     <a href="{{ $item['wa_orang_tua_url'] }}" target="_blank" rel="noopener noreferrer"
                                                         class="font-medium text-green-700 hover:underline">
@@ -224,17 +224,17 @@
                                 </td>
                                 <td class="px-6 py-4 text-gray-700">{{ $item['alasan'] }}</td>
                                 <td class="px-6 py-4 text-xs text-gray-500">
-                                    {{ $item['waktu'] ? \Illuminate\Support\Carbon::parse($item['waktu'])->format('d M Y H:i') : '-' }}
+                                    {{ $item['waktu'] ? \Illuminate\Support\Carbon::parse($item['waktu'])->locale('id')->translatedFormat('d M Y H:i') : '-' }}
                                     @if ($item['jadwal_diajukan'])
                                         <div class="mt-1 text-xs text-amber-700">
                                             Usulan:
-                                            {{ \Illuminate\Support\Carbon::parse($item['jadwal_diajukan'])->format('d M Y H:i') }}
+                                            {{ \Illuminate\Support\Carbon::parse($item['jadwal_diajukan'])->locale('id')->translatedFormat('d M Y H:i') }}
                                         </div>
                                     @endif
                                     @if ($item['jadwal'])
                                         <div class="mt-1 font-semibold text-blue-700">
                                             Jadwal:
-                                            {{ \Illuminate\Support\Carbon::parse($item['jadwal'])->format('d M Y H:i') }}
+                                            {{ \Illuminate\Support\Carbon::parse($item['jadwal'])->locale('id')->translatedFormat('d M Y H:i') }}
                                         </div>
                                     @endif
                                 </td>
@@ -277,7 +277,7 @@
                                                     </button>
                                                 </form>
                                             @endif
-                                            @if ($item['status'] === 'pending')
+                                            @if ($item['status_raw'] === 'pending')
                                                 <form method="POST" class="text-left"
                                                     action="{{ $item['type'] === 'referral' ? route('update_status_referral', $item['id']) : route('update_status_book', $item['id']) }}">
                                                     @csrf

@@ -25,7 +25,7 @@
     <!-- Sidebar Guru BP/BK -->
     <aside id="logo-sidebar"
         class="fixed top-0 left-0 z-40 w-64 h-full transition-transform -translate-x-full sm:translate-x-0 flex flex-col justify-between bg-[#0B0B0C] text-white border-e border-[#232326]"
-        aria-label="Sidebar">
+        aria-label="Bilah navigasi samping">
         <div class="h-full px-3 py-4 overflow-y-auto flex flex-col justify-between">
             <div>
                 <a href="{{ route('dashboard_bk') }}" class="flex items-center ps-2.5 mb-6">
@@ -50,7 +50,7 @@
                                 <path
                                     d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z" />
                             </svg>
-                            <span class="ms-3">Dashboard</span>
+                            <span class="ms-3">Beranda</span>
                         </a>
                     </li>
                     <li>
@@ -61,7 +61,7 @@
                                 <path
                                     d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                             </svg>
-                            <span class="flex-1 ms-3 whitespace-nowrap">Inbox</span>
+                            <span class="flex-1 ms-3 whitespace-nowrap">Kotak Masuk</span>
                             <span
                                 class="inline-flex items-center justify-center px-2 py-0.5 ms-2 text-xs font-bold text-white bg-[#FF4D2D] rounded-full">{{ $inboxCount }}</span>
                         </a>
@@ -90,7 +90,7 @@
                     <div class="overflow-hidden">
                         <div class="text-xs font-semibold text-white truncate">
                             {{ $guruBp->nama_lengkap ?? (auth()->user()->name ?? '') }}</div>
-                        <div class="text-[10px] text-neutral-400 truncate">Guru BK</div>
+                        <div class="text-[10px] text-neutral-400 truncate">Guru BP</div>
                     </div>
                 </div>
 
@@ -104,7 +104,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
                         </svg>
-                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Logout</span>
+                        <span class="ms-3 font-medium text-xs whitespace-nowrap">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -118,7 +118,7 @@
             class="flex flex-wrap justify-between items-center gap-4 bg-[#111111] text-white p-5 rounded-2xl border border-[#232326] shadow-sm">
             <div>
                 <h1 class="text-xl font-bold text-white">Buat Catatan Konseling</h1>
-                <p class="text-xs text-neutral-400 mt-1">Dokumentasikan hasil sesi konseling siswa. ID Guru BP dan
+                <p class="text-xs text-neutral-400 mt-1">Dokumentasikan hasil sesi konseling siswa. Identitas Guru BP dan
                     waktu pencatatan terisi otomatis.</p>
             </div>
 
@@ -223,7 +223,7 @@
                     </label>
                     <select id="id_jadwal_konseling" name="id_jadwal_konseling"
                         class="w-full rounded-lg border-gray-300 bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#111111] focus:ring-2 focus:ring-[#FFD600]">
-                        <option value="">Catatan mandiri tanpa tautan sesi</option>
+                        <option value="">                        Catatan mandiri tanpa hubungan ke sesi</option>
                         @foreach ($completedSessions as $session)
                             <option value="{{ $session['id'] }}" @selected(old('id_jadwal_konseling') == $session['id'])>
                                 {{ $session['name'] }} - {{ $session['class'] }} |
@@ -234,7 +234,7 @@
                     <x-input-error :messages="$errors->get('id_jadwal_konseling')" class="mt-1.5" />
                     <p class="mt-1.5 text-xs text-gray-500">
                         Hanya sesi yang sudah ditandai selesai oleh Guru BP yang muncul di sini. Biarkan kosong untuk
-                        catatan mandiri tanpa tautan jadwal.
+                        membuat catatan mandiri tanpa hubungan ke jadwal.
                     </p>
                 </div>
 

@@ -46,7 +46,7 @@
             </svg>
         </div>
         <div class="min-w-0">
-            <p class="text-sm font-semibold text-gray-900">Login berhasil</p>
+            <p class="text-sm font-semibold text-gray-900">Berhasil masuk</p>
             <p class="truncate text-xs text-gray-500">{{ session('login_success') }}</p>
         </div>
     </div>

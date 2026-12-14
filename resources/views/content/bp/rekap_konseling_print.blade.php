@@ -116,7 +116,7 @@
     </header>
 
     <p class="notice no-print">
-        Pada dialog cetak, pilih “Save as PDF” atau “Microsoft Print to PDF” untuk menyimpan berkas PDF.
+        Pada dialog cetak, pilih “Simpan sebagai PDF” untuk menyimpan berkas PDF.
     </p>
 
     <table>
@@ -152,7 +152,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8">Tidak ada data rekap konseling pada filter ini.</td>
+                    <td colspan="8">Tidak ada data rekap konseling pada penyaringan ini.</td>
                 </tr>
             @endforelse
         </tbody>

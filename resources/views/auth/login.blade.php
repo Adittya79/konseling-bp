@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Konseling BP') }} - Login</title>
+    <title>{{ config('app.name', 'Konseling BP') }} - Masuk</title>
     <script src="https://cdn.tailwindcss.com"></script>
     @if (session('logout_success'))
         <style>
@@ -51,7 +51,7 @@
                         </path>
                     </svg>
                 </div>
-                <h1 class="text-2xl font-bold tracking-tight text-[#111111]">Welcome back</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-[#111111]">Selamat datang kembali</h1>
                 <p class="text-xs text-gray-500 mt-1">Masuk ke portal Konseling BP untuk melanjutkan</p>
             </div>
 
@@ -64,23 +64,23 @@
 
                 <!-- Email -->
                 <div>
-                    <label for="email" class="sr-only">Email address</label>
+                    <label for="email" class="sr-only">Alamat surel</label>
                     <input id="email" type="email" name="email" value="{{ old('email') }}"
                         class="w-full px-4 py-3 bg-[#F9FAFB] border border-gray-200 rounded-xl text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111] outline-none transition-all"
-                        placeholder="Email address" required autofocus autocomplete="username" />
+                        placeholder="Alamat surel" required autofocus autocomplete="username" />
                     <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
                 </div>
 
                 <!-- Password -->
                 <div>
-                    <label for="password" class="sr-only">Password</label>
+                    <label for="password" class="sr-only">Kata sandi</label>
                     <div class="relative">
                         <input id="password" type="password" name="password"
                             class="w-full pl-4 pr-11 py-3 bg-[#F9FAFB] border border-gray-200 rounded-xl text-sm text-[#111111] placeholder-gray-400 focus:bg-white focus:ring-2 focus:ring-[#FFD600] focus:border-[#111111] outline-none transition-all"
-                            placeholder="Password" required autocomplete="current-password" />
+                            placeholder="Kata sandi" required autocomplete="current-password" />
                         <button type="button" onclick="togglePasswordVisibility('password', 'eye-login')"
                             class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 hover:text-[#111111] focus:outline-none"
-                            aria-label="Tampilkan atau sembunyikan password">
+                            aria-label="Tampilkan atau sembunyikan kata sandi">
                             <svg id="eye-login" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -92,18 +92,18 @@
                     <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
                 </div>
 
-                <!-- Remember & Forgot Password -->
+                <!-- Tetap Masuk dan Lupa Kata Sandi -->
                 <div class="flex items-center justify-between pt-0.5">
                     <label for="remember_me" class="inline-flex items-center cursor-pointer">
                         <input id="remember_me" type="checkbox" name="remember"
                             class="w-4 h-4 rounded border-gray-300 text-[#111111] focus:ring-[#FFD600]" />
-                        <span class="ms-2 text-xs text-gray-600">Keep me signed in</span>
+                        <span class="ms-2 text-xs text-gray-600">Tetap masuk</span>
                     </label>
 
                     @if (Route::has('password.request'))
                         <a href="{{ route('password.request') }}"
                             class="text-xs font-semibold text-[#111111] hover:underline">
-                            Forgot password?
+                            Lupa kata sandi?
                         </a>
                     @endif
                 </div>
@@ -111,7 +111,7 @@
                 <!-- Tombol Submit Utama -->
                 <button type="submit"
                     class="w-full mt-2 bg-[#111111] hover:bg-[#222222] text-[#FFD600] font-bold py-3 rounded-xl text-sm shadow-sm transition-all">
-                    Sign In
+                    Masuk
                 </button>
             </form>
 
@@ -119,7 +119,7 @@
             <div class="mt-6 pt-5 border-t border-gray-100 text-center text-xs text-gray-500">
                 Belum punya akun siswa?
                 <a href="{{ route('register') }}" class="font-bold text-[#111111] hover:underline ms-0.5">
-                    Create an account
+                    Buat akun
                 </a>
             </div>
         </div>
